@@ -67,6 +67,12 @@
 /// @param {String} $layer    - A CSS cascade layer name. Default: `null`.
 ///
 @mixin scheme($scheme: "light", $selector: null, $layer: null) {
+    $valid: ("light", "dark");
+
+    @if list.index($valid, $scheme) == null {
+        @error "Invalid color scheme '#{$scheme}'. Choose one of '#{$valid}'.";
+    }
+
     @if $layer {
         @layer #{$layer} {
             @include scheme($scheme, $selector) {
@@ -78,12 +84,6 @@
             @content;
         }
     } @else {
-        $valid: ("light", "dark");
-
-        @if list.index($valid, $scheme) == null {
-            @error "Invalid color scheme '#{$scheme}'. Choose one of '#{$valid}'.";
-        }
-
         @media (prefers-color-scheme: $scheme) {
             @content;
         }
