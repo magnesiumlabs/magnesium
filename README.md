@@ -110,6 +110,8 @@ function guards the shape:
 | `theme($refs, $tokens, $namespace, $include, $exclude, $layer)` | `validation()` then `emit()` in one call. Throws `@error` on unknown tokens.                                     |
 | `scheme($scheme, $selector, $layer)`                            | Scopes `@content` to a color scheme via `@media (prefers-color-scheme)`, or an explicit `$selector`.             |
 
+`$include` / `$exclude` match top-level keys only: a nested map is kept or dropped as a whole.
+
 ### Consume
 
 | Function                                           | Description                                                                                              |
