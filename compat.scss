@@ -14,6 +14,9 @@
 //   emit-color-scheme("dark")          -> theme.scheme("dark")
 //   emit-theme-vars($tokens)           -> theme.emit($tokens, "...")
 
+// v5 API re-exported as-is (functions, mixins and the configurable `$prefix`).
+@forward "./src";
+
 @use "sass:list";
 @use "sass:map";
 @use "@unsass/css";
@@ -24,36 +27,6 @@
 @use "./src/variables" as vars;
 @use "./src/functions" as fn;
 @use "./src/mixins" as mx;
-
-// ------------------------------------------------------------------------- //
-// v5 re-exports (new API, no deprecation warnings)
-// ------------------------------------------------------------------------- //
-
-@function name($parts...) {
-    @return fn.name($parts...);
-}
-
-@function refs($tokens, $namespace: null) {
-    @return fn.refs($tokens, $namespace: $namespace);
-}
-
-@function variable($tokens, $token, $namespace: null, $fallback: false) {
-    @return fn.variable($tokens, $token, $namespace: $namespace, $fallback: $fallback);
-}
-
-@function validation($refs, $tokens) {
-    @return fn.validation($refs, $tokens);
-}
-
-@mixin emit($tokens, $namespace: null, $include: null, $exclude: null) {
-    @include mx.emit($tokens, $namespace: $namespace, $include: $include, $exclude: $exclude);
-}
-
-@mixin scheme($scheme: "light") {
-    @include mx.scheme($scheme) {
-        @content;
-    }
-}
 
 // ------------------------------------------------------------------------- //
 // Deprecated v4 API

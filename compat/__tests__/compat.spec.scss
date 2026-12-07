@@ -261,6 +261,62 @@
                     }
                 }
             }
+
+            @include it("Should scope to a selector when $selector is provided.") {
+                @include assert {
+                    @include output(false) {
+                        @include theme.scheme("dark", $selector: "[data-theme='dark']") {
+                            --mg-color-primary: darkorange;
+                        }
+                    }
+
+                    @include expect(false) {
+                        [data-theme='dark'] {
+                            --mg-color-primary: darkorange;
+                        }
+                    }
+                }
+            }
+        }
+
+        @include describe("emit() with $layer") {
+            @include it("Should emit custom properties in a named @layer.") {
+                @include assert {
+                    @include output(false) {
+                        @include theme.emit(("text-color": darkcyan), "button", $layer: "tokens");
+                    }
+
+                    @include expect(false) {
+                        @layer tokens {
+                            --mg-button-text-color: darkcyan;
+                        }
+                    }
+                }
+            }
+        }
+
+        @include describe("ref()") {
+            @include it("Should return a prefixed var() reference.") {
+                @include assert-equal(theme.ref("sys-primary"), var(--mg-sys-primary));
+            }
+        }
+
+        @include describe("theme()") {
+            @include it("Should validate and emit custom properties.") {
+                @include assert {
+                    @include output(false) {
+                        .test {
+                            @include theme.theme(("text-color": darkcyan), ("text-color": coral), "button");
+                        }
+                    }
+
+                    @include expect(false) {
+                        .test {
+                            --mg-button-text-color: coral;
+                        }
+                    }
+                }
+            }
         }
     }
 }

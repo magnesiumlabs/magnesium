@@ -1,0 +1,18 @@
+// ============================================================================================= //
+//                                             TEST                                              //
+// ============================================================================================= //
+
+@use "pkg:sass-true" as *;
+@use "../../compat" as theme with ($prefix: "ds");
+
+@include describe("compat custom prefix") {
+    @include describe("with ($prefix)") {
+        @include it("Should apply the prefix to v5 functions.") {
+            @include assert-equal(theme.name("button", "text-color"), "ds-button-text-color");
+        }
+
+        @include it("Should apply the prefix to deprecated v4 functions.") {
+            @include assert-equal(theme.create-name("button", "text-color"), "ds-button-text-color");
+        }
+    }
+}
