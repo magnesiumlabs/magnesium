@@ -17,11 +17,7 @@
 // v5 API re-exported as-is (functions, mixins and the configurable `$prefix`).
 @forward "./src";
 
-@use "sass:list";
-@use "sass:map";
 @use "@unsass/css";
-@use "@unsass/css/custom-properties";
-@use "@unsass/string";
 @use "@unsass/types" as type;
 @use "@unsass/var";
 @use "./src/variables" as vars;
