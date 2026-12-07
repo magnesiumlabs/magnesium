@@ -83,7 +83,7 @@
 
 ///
 /// Returns a CSS `var()` reference for a single token.
-/// Throws `@error` if the token does not exist in the map.
+/// Throws `@error` if the token does not exist in the map or is a nested map.
 ///
 /// @param {Map} $tokens - The tokens map.
 /// @param {String} $token - The token key.
@@ -98,6 +98,11 @@
     }
 
     $value: map.get($tokens, $token);
+
+    @if type.is-map($value) {
+        @error "Token '#{$token}' is a nested map. variable() only supports top-level, non-map tokens.";
+    }
+
     $var-name: name($namespace, $token);
 
     @if $fallback {
