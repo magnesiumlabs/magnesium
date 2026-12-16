@@ -21,6 +21,25 @@ function compile(source) {
 }
 
 describe('errors', () => {
+    describe('name()', () => {
+        it('Should throw without any part.', () => {
+            expect(() => compile('$x: theme.name();'))
+                .toThrow('name() needs at least one non-null part.');
+        });
+
+        it('Should throw when every part is null.', () => {
+            expect(() => compile('$x: theme.name(null, null);'))
+                .toThrow('name() needs at least one non-null part.');
+        });
+    });
+
+    describe('ref()', () => {
+        it('Should throw on a null token.', () => {
+            expect(() => compile('.a { b: theme.ref(null); }'))
+                .toThrow('name() needs at least one non-null part.');
+        });
+    });
+
     describe('validation()', () => {
         it('Should throw on a token missing from a map schema.', () => {
             expect(() => compile('$x: theme.validation(("a": 1), ("b": 2));'))

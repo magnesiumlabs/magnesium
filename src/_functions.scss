@@ -11,13 +11,25 @@
 
 ///
 /// Creates a hyphenated name prefixed with the configured `$prefix`.
-/// Null parts are skipped.
+/// Null parts are skipped. Throws `@error` when no part is left, which would leave the prefix alone.
 ///
 /// @param {Arglist} $name - A list of strings to combine.
 ///
 /// @return {String} The generated prefixed name.
 ///
 @function name($name...) {
+    $parts: 0;
+
+    @each $part in $name {
+        @if $part != null {
+            $parts: $parts + 1;
+        }
+    }
+
+    @if $parts == 0 {
+        @error "name() needs at least one non-null part.";
+    }
+
     @return string.combine(variables.$prefix, $name...);
 }
 
