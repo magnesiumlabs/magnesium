@@ -55,6 +55,18 @@ describe('errors', () => {
         });
     });
 
+    describe('emit()', () => {
+        it('Should throw on a $layer outside a style rule.', () => {
+            expect(() => compile('@include theme.emit(("a": 1), "x", $layer: "l");'))
+                .toThrow('emit() outputs declarations: include it inside a style rule, such as :root.');
+        });
+
+        it('Should throw on a $layer outside a style rule through theme().', () => {
+            expect(() => compile('@include theme.theme(("a": 1), ("a": 2), "x", $layer: "l");'))
+                .toThrow('emit() outputs declarations');
+        });
+    });
+
     describe('variable()', () => {
         it('Should throw on a token missing from the map.', () => {
             expect(() => compile('.a { b: theme.variable(("a": 1), "b"); }'))

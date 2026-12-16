@@ -283,12 +283,16 @@
             @include it("Should emit custom properties in a named @layer.") {
                 @include assert {
                     @include output(false) {
-                        @include theme.emit(("text-color": darkcyan), "button", $layer: "tokens");
+                        .test {
+                            @include theme.emit(("text-color": darkcyan), "button", $layer: "tokens");
+                        }
                     }
 
                     @include expect(false) {
                         @layer tokens {
-                            --mg-button-text-color: darkcyan;
+                            .test {
+                                --mg-button-text-color: darkcyan;
+                            }
                         }
                     }
                 }

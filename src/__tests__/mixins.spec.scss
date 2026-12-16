@@ -227,13 +227,17 @@
                             "text-size": 16px
                         );
 
-                        @include mixins.emit($tokens, "button", $layer: "tokens");
+                        .test {
+                            @include mixins.emit($tokens, "button", $layer: "tokens");
+                        }
                     }
 
                     @include expect(false) {
                         @layer tokens {
-                            --mg-button-text-color: darkcyan;
-                            --mg-button-text-size: 16px;
+                            .test {
+                                --mg-button-text-color: darkcyan;
+                                --mg-button-text-size: 16px;
+                            }
                         }
                     }
                 }
@@ -380,14 +384,18 @@
                             "text-size": 16px
                         );
 
-                        @include mixins.theme($refs, (
-                            "text-color": darkorange
-                        ), "button", $layer: "tokens");
+                        .test {
+                            @include mixins.theme($refs, (
+                                "text-color": darkorange
+                            ), "button", $layer: "tokens");
+                        }
                     }
 
                     @include expect(false) {
                         @layer tokens {
-                            --mg-button-text-color: darkorange;
+                            .test {
+                                --mg-button-text-color: darkorange;
+                            }
                         }
                     }
                 }
