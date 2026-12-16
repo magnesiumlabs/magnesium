@@ -2,6 +2,23 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.4.0](https://github.com/magnesiumlabs/magnesium/compare/v5.3.0...v5.4.0) (2026-12-16)
+
+### Features
+
+* **mixins:** accept dotted paths in $include and $exclude ([ead0d11](https://github.com/magnesiumlabs/magnesium/commit/ead0d11cdd93c7fde97d382095795d6450a1ea02))
+* **mixins:** emit the media query and the selector in one scheme() call ([f3aafed](https://github.com/magnesiumlabs/magnesium/commit/f3aafed1c4dfbda297d88e5612df0663b6ea840c))
+
+### Bug Fixes
+
+* **compat:** forward the full v5 api and configurable prefix ([cc57f2a](https://github.com/magnesiumlabs/magnesium/commit/cc57f2ae2829e8a99375d812c1c5ead5b5514cf6))
+* **functions:** reject an empty name in name() ([0bb0fc5](https://github.com/magnesiumlabs/magnesium/commit/0bb0fc578ca3e256708fd9e1e4e74a900a0917e4))
+* **functions:** reject nested map tokens in variable() ([6432646](https://github.com/magnesiumlabs/magnesium/commit/64326467934198a357d5b5e29f119bcc6ebe8ae2))
+* **functions:** validate nested tokens in validation() ([20cfc56](https://github.com/magnesiumlabs/magnesium/commit/20cfc566521144284a947e2e79061d03f6fa2eb6))
+* **mixins:** reject a $layer outside a style rule in emit() ([e457f85](https://github.com/magnesiumlabs/magnesium/commit/e457f85ee64786b3fe2851bb531bb7ba8165ca99))
+* **mixins:** reject tokens that are not a map in emit() ([af7c342](https://github.com/magnesiumlabs/magnesium/commit/af7c34293263836e9e05dcc3581192549d506a29))
+* **mixins:** validate the scheme when a selector is given ([1b85ce2](https://github.com/magnesiumlabs/magnesium/commit/1b85ce22b465e894b26c1a790c858fe15ddea1a6))
+
 ## [5.3.0](https://github.com/magnesiumlabs/magnesium/compare/v5.2.2...v5.3.0) (2026-09-14)
 
 ### Features
