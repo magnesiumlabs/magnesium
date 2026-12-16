@@ -5,6 +5,10 @@
 import fs from 'fs';
 import path from 'path';
 import sassTrue from 'sass-true';
+import {
+    describe,
+    it
+} from 'vitest';
 
 function getScssTestFiles(dir) {
     const results = [];

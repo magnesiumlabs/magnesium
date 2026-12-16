@@ -7,6 +7,11 @@
 
 import { fileURLToPath } from 'url';
 import * as sass from 'sass';
+import {
+    describe,
+    expect,
+    it
+} from 'vitest';
 
 const root = fileURLToPath(new URL('../..', import.meta.url));
 
