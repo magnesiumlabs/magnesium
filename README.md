@@ -77,7 +77,7 @@ See [Configuration](https://magnesium.dev/guide/configuration) for details.
 | [`theme()`](https://magnesium.dev/guide/mixins#theme) | Validates tokens against a reference schema, then emits them. |
 | [`scheme()`](https://magnesium.dev/guide/mixins#scheme) | Scopes content to a color scheme, through `prefers-color-scheme` or a selector. |
 
-`$include` / `$exclude` match top-level keys only: a nested map is kept or dropped as a whole.
+`$include` / `$exclude` take keys, or dotted paths such as `"padding.top"` to reach a nested key; a key alone keeps or drops its nested map as a whole.
 
 ### Functions
 

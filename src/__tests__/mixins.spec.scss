@@ -219,6 +219,155 @@
                 }
             }
 
+            @include it("Should keep a whole nested map included by its key.") {
+                @include assert {
+                    @include output(false) {
+                        $tokens: (
+                            "text-color": darkcyan,
+                            "padding": (
+                                "top": 12px,
+                                "bottom": 8px
+                            )
+                        );
+
+                        .test {
+                            @include mixins.emit($tokens, "button", $include: ("padding"));
+                        }
+                    }
+
+                    @include expect(false) {
+                        .test {
+                            --mg-button-padding-top: 12px;
+                            --mg-button-padding-bottom: 8px;
+                        }
+                    }
+                }
+            }
+
+            @include it("Should include a nested token by its dotted path.") {
+                @include assert {
+                    @include output(false) {
+                        $tokens: (
+                            "text-color": darkcyan,
+                            "padding": (
+                                "top": 12px,
+                                "bottom": 8px
+                            )
+                        );
+
+                        .test {
+                            @include mixins.emit($tokens, "button", $include: ("padding.top"));
+                        }
+                    }
+
+                    @include expect(false) {
+                        .test {
+                            --mg-button-padding-top: 12px;
+                        }
+                    }
+                }
+            }
+
+            @include it("Should exclude a nested token by its dotted path.") {
+                @include assert {
+                    @include output(false) {
+                        $tokens: (
+                            "text-color": darkcyan,
+                            "padding": (
+                                "top": 12px,
+                                "bottom": 8px
+                            )
+                        );
+
+                        .test {
+                            @include mixins.emit($tokens, "button", $exclude: ("padding.bottom"));
+                        }
+                    }
+
+                    @include expect(false) {
+                        .test {
+                            --mg-button-text-color: darkcyan;
+                            --mg-button-padding-top: 12px;
+                        }
+                    }
+                }
+            }
+
+            @include it("Should exclude a path below an included key.") {
+                @include assert {
+                    @include output(false) {
+                        $tokens: (
+                            "text-color": darkcyan,
+                            "padding": (
+                                "top": 12px,
+                                "bottom": 8px
+                            )
+                        );
+
+                        .test {
+                            @include mixins.emit($tokens, "button", $include: ("padding"), $exclude: ("padding.top"));
+                        }
+                    }
+
+                    @include expect(false) {
+                        .test {
+                            --mg-button-padding-bottom: 8px;
+                        }
+                    }
+                }
+            }
+
+            @include it("Should follow dotted paths at any depth.") {
+                @include assert {
+                    @include output(false) {
+                        $tokens: (
+                            "text-color": darkcyan,
+                            "padding": (
+                                "top": 12px,
+                                "inline": (
+                                    "start": 4px,
+                                    "end": 6px
+                                )
+                            )
+                        );
+
+                        .test {
+                            @include mixins.emit($tokens, "button", $include: ("text-color", "padding.inline"), $exclude: ("padding.inline.end"));
+                        }
+                    }
+
+                    @include expect(false) {
+                        .test {
+                            --mg-button-text-color: darkcyan;
+                            --mg-button-padding-inline-start: 4px;
+                        }
+                    }
+                }
+            }
+
+            @include it("Should drop a nested map emptied by $exclude.") {
+                @include assert {
+                    @include output(false) {
+                        $tokens: (
+                            "text-color": darkcyan,
+                            "padding": (
+                                "top": 12px
+                            )
+                        );
+
+                        .test {
+                            @include mixins.emit($tokens, "button", $exclude: ("padding.top"));
+                        }
+                    }
+
+                    @include expect(false) {
+                        .test {
+                            --mg-button-text-color: darkcyan;
+                        }
+                    }
+                }
+            }
+
             @include it("Should emit custom properties in a named @layer.") {
                 @include assert {
                     @include output(false) {

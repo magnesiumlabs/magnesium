@@ -27,8 +27,8 @@
 ///
 /// @param {map} $tokens - The tokens map.
 /// @param {string} $namespace [null] - Namespace to prepend, without the prefix.
-/// @param {list} $include [null] - Top-level keys to keep; a nested map is kept or dropped as a whole.
-/// @param {list} $exclude [null] - Top-level keys to drop; a nested map is kept or dropped as a whole.
+/// @param {list} $include [null] - Keys to keep; a dotted path such as `"padding.top"` reaches a nested key.
+/// @param {list} $exclude [null] - Keys to drop; a dotted path such as `"padding.top"` reaches a nested key.
 /// @param {string} $layer [null] - Cascade layer to wrap the declarations in.
 ///
 /// @throw emit() expects a map of tokens, got '<value>'.
@@ -50,11 +50,8 @@
             @include emit($tokens, $namespace, $include, $exclude);
         }
     } @else {
-        @each $key, $value in $tokens {
-            $included: not $include or list.index($include, $key) != null;
-            $excluded: $exclude and list.index($exclude, $key) != null;
-
-            @if $included and not $excluded and $value != null {
+        @each $key, $value in functions.filter($tokens, $include, $exclude) {
+            @if $value != null {
                 $name: functions.name($namespace, $key);
 
                 @if type.is-map($value) {
@@ -83,8 +80,8 @@
 /// @param {map | list} $refs - The reference schema: a map, or a list of supported keys.
 /// @param {map} $tokens - The user-provided tokens.
 /// @param {string} $namespace [null] - Namespace to prepend, without the prefix.
-/// @param {list} $include [null] - Top-level keys to keep; a nested map is kept or dropped as a whole.
-/// @param {list} $exclude [null] - Top-level keys to drop; a nested map is kept or dropped as a whole.
+/// @param {list} $include [null] - Keys to keep; a dotted path such as `"padding.top"` reaches a nested key.
+/// @param {list} $exclude [null] - Keys to drop; a dotted path such as `"padding.top"` reaches a nested key.
 /// @param {string} $layer [null] - Cascade layer to wrap the declarations in.
 ///
 /// @throw Unsupported token: '<key>'. Supported tokens: '<keys>'

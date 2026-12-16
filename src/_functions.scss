@@ -4,6 +4,8 @@
 
 @use "sass:list";
 @use "sass:map";
+@use "sass:meta";
+@use "sass:string" as sass-string;
 @use "@unsass/string";
 @use "@unsass/types" as type;
 @use "@unsass/var";
@@ -195,4 +197,75 @@
     }
 
     @return var.create($var-name);
+}
+
+///
+/// Keep the tokens `$include` selects and drop those `$exclude` names. An entry is a key, or a
+/// dotted path such as `"padding.top"` to reach a nested key; a selected key keeps its whole
+/// nested map, minus what `$exclude` drops. Nested maps left empty are removed: an emptied map
+/// comes back as `()`, a list, so it is tested by its length rather than its type.
+///
+/// Used by `emit()`, hidden from the public API.
+///
+/// @param {map} $tokens - The tokens map.
+/// @param {list} $include [null] - Keys or dotted paths to keep. `null` keeps everything.
+/// @param {list} $exclude [null] - Keys or dotted paths to drop.
+/// @param {string} $path [null] - Dotted path of `$tokens` inside the root map, for recursion.
+///
+/// @return {map} The filtered tokens.
+///
+/// @access private
+///
+@function filter($tokens, $include: null, $exclude: null, $path: null) {
+    @if not $include and not $exclude {
+        @return $tokens;
+    }
+
+    $filtered: ();
+
+    @each $key, $value in $tokens {
+        $key-path: if(sass($path): "#{$path}.#{$key}"; else: "#{$key}");
+
+        @if not $exclude or list.index($exclude, $key-path) == null {
+            @if not $include or list.index($include, $key-path) != null {
+                @if type.is-map($value) {
+                    $value: filter($value, null, $exclude, $key-path);
+
+                    @if list.length($value) > 0 {
+                        $filtered: map.set($filtered, $key, $value);
+                    }
+                } @else {
+                    $filtered: map.set($filtered, $key, $value);
+                }
+            } @else if type.is-map($value) and -has-descendant($include, $key-path) {
+                $value: filter($value, $include, $exclude, $key-path);
+
+                @if list.length($value) > 0 {
+                    $filtered: map.set($filtered, $key, $value);
+                }
+            }
+        }
+    }
+
+    @return $filtered;
+}
+
+///
+/// Whether a dotted path in `$paths` points below `$path`.
+///
+/// @param {list} $paths - Dotted paths.
+/// @param {string} $path - The dotted path of a nested map.
+///
+/// @return {boolean} `true` when one of `$paths` starts with `$path` and a dot.
+///
+/// @access private
+///
+@function -has-descendant($paths, $path) {
+    @each $entry in $paths {
+        @if meta.type-of($entry) == "string" and sass-string.index($entry, "#{$path}.") == 1 {
+            @return true;
+        }
+    }
+
+    @return false;
 }
