@@ -11,15 +11,30 @@
 @use "./functions";
 
 ///
-/// Emits CSS custom properties declarations from a tokens map.
-/// Throws `@error` when `$tokens` is not a map, and when `$layer` is used outside a style rule:
-/// Sass rejects bare declarations at the root, but not inside a root `@layer`.
+/// Emit a custom property declaration for each token. Nested maps are flattened into hyphenated
+/// names, and `null` values are skipped.
 ///
-/// @param {Map} $tokens - The tokens map.
-/// @param {String} $namespace - The namespace (without prefix). Default: `null`.
-/// @param {List} $include - A list of top-level token keys to include (a nested map is kept or dropped as a whole). Default: `null` (include all).
-/// @param {List} $exclude - A list of top-level token keys to exclude (a nested map is kept or dropped as a whole). Default: `null` (exclude none).
-/// @param {String} $layer - A CSS cascade layer name. Default: `null`.
+/// @example scss
+///   :root {
+///     @include theme.emit(("text-color": darkcyan, "padding": ("top": 12px)), "button");
+///   }
+///
+/// @example css
+///   :root {
+///     --mg-button-text-color: darkcyan;
+///     --mg-button-padding-top: 12px;
+///   }
+///
+/// @param {map} $tokens - The tokens map.
+/// @param {string} $namespace [null] - Namespace to prepend, without the prefix.
+/// @param {list} $include [null] - Top-level keys to keep; a nested map is kept or dropped as a whole.
+/// @param {list} $exclude [null] - Top-level keys to drop; a nested map is kept or dropped as a whole.
+/// @param {string} $layer [null] - Cascade layer to wrap the declarations in.
+///
+/// @throw emit() expects a map of tokens, got '<value>'.
+/// @throw emit() outputs declarations: include it inside a style rule, such as :root.
+///
+/// @access public
 ///
 @mixin emit($tokens, $namespace: null, $include: null, $exclude: null, $layer: null) {
     @if not type.is-map($tokens) and list.length($tokens) > 0 {
@@ -53,14 +68,31 @@
 }
 
 ///
-/// Validates tokens then emits CSS custom properties in one call.
+/// Validate tokens against a reference schema, then emit them.
 ///
-/// @param {List|Map} $refs - A list or map of supported tokens.
-/// @param {Map} $tokens - The user-provided tokens map.
-/// @param {String} $namespace - The namespace (without prefix). Default: `null`.
-/// @param {List} $include - A list of top-level token keys to include (a nested map is kept or dropped as a whole). Default: `null` (include all).
-/// @param {List} $exclude - A list of top-level token keys to exclude (a nested map is kept or dropped as a whole). Default: `null` (exclude none).
-/// @param {String} $layer - A CSS cascade layer name. Default: `null`.
+/// @example scss
+///   :root {
+///     @include theme.theme(("text-color": darkcyan, "font-size": 1rem), ("text-color": coral), "button");
+///   }
+///
+/// @example css
+///   :root {
+///     --mg-button-text-color: coral;
+///   }
+///
+/// @param {map | list} $refs - The reference schema: a map, or a list of supported keys.
+/// @param {map} $tokens - The user-provided tokens.
+/// @param {string} $namespace [null] - Namespace to prepend, without the prefix.
+/// @param {list} $include [null] - Top-level keys to keep; a nested map is kept or dropped as a whole.
+/// @param {list} $exclude [null] - Top-level keys to drop; a nested map is kept or dropped as a whole.
+/// @param {string} $layer [null] - Cascade layer to wrap the declarations in.
+///
+/// @throw Unsupported token: '<key>'. Supported tokens: '<keys>'
+///
+/// @see {function} validation
+/// @see {mixin} emit
+///
+/// @access public
 ///
 @mixin theme($refs, $tokens, $namespace: null, $include: null, $exclude: null, $layer: null) {
     $tokens: functions.validation($refs, $tokens);
@@ -69,13 +101,32 @@
 }
 
 ///
-/// Emits scoped CSS declarations for a color scheme.
-/// With `$selector`, wraps in a selector rule; otherwise uses `@media (prefers-color-scheme)`.
-/// With `$layer`, wraps the whole output in a named cascade layer.
+/// Scope styles to a color scheme: a `prefers-color-scheme` media query by default, or a selector
+/// rule when `$selector` is given.
 ///
-/// @param {String} $scheme   - The color scheme (`"light"` or `"dark"`). Default: `"light"`.
-/// @param {String} $selector - A CSS selector to scope the declarations. Default: `null`.
-/// @param {String} $layer    - A CSS cascade layer name. Default: `null`.
+/// @example scss
+///   :root {
+///     @include theme.scheme("dark") {
+///       --mg-text-color: white;
+///     }
+///   }
+///
+/// @example css
+///   @media (prefers-color-scheme: dark) {
+///     :root {
+///       --mg-text-color: white;
+///     }
+///   }
+///
+/// @param {string} $scheme ["light"] - The color scheme, `"light"` or `"dark"`.
+/// @param {string} $selector [null] - Selector to scope the styles to, instead of the media query.
+/// @param {string} $layer [null] - Cascade layer to wrap the output in.
+///
+/// @content Styles applied to the color scheme.
+///
+/// @throw Invalid color scheme '<value>'. Choose one of 'light, dark'.
+///
+/// @access public
 ///
 @mixin scheme($scheme: "light", $selector: null, $layer: null) {
     $valid: ("light", "dark");

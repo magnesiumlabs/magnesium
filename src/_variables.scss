@@ -2,4 +2,17 @@
 //                                           VARIABLES                                           //
 // ============================================================================================= //
 
+///
+/// Prefix of every generated custom property name. Configure it once, at the compilation entry
+/// point; `false` removes it.
+///
+/// @example scss
+///   @use "@magnesium/theme" with (
+///     $prefix: "ds"
+///   );
+///
+/// @type string | boolean
+///
+/// @access public
+///
 $prefix: "mg" !default;

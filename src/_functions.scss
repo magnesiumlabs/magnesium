@@ -10,12 +10,19 @@
 @use "./variables";
 
 ///
-/// Creates a hyphenated name prefixed with the configured `$prefix`.
-/// Null parts are skipped. Throws `@error` when no part is left, which would leave the prefix alone.
+/// Build a hyphenated name behind the configured `$prefix`. `null` parts are skipped.
 ///
-/// @param {Arglist} $name - A list of strings to combine.
+/// @example scss
+///   $name: theme.name("button", "text-color");
+///   // "mg-button-text-color"
 ///
-/// @return {String} The generated prefixed name.
+/// @param {arglist} $name - One or more name parts.
+///
+/// @return {string} The parts joined with hyphens, behind the prefix.
+///
+/// @throw name() needs at least one non-null part.
+///
+/// @access public
 ///
 @function name($name...) {
     $parts: 0;
@@ -34,22 +41,37 @@
 }
 
 ///
-/// Validates user-provided tokens against a reference schema.
-/// Throws `@error` if a token is not in the supported list. When both the schema and the tokens
-/// hold a nested map under the same key, the nested keys are validated too.
+/// Validate user-provided tokens against a reference schema. When both hold a nested map under the
+/// same key, the nested keys are validated too.
 ///
-/// @param {List|Map} $refs - A list or map of supported tokens.
-/// @param {Map} $tokens - The user-provided tokens map.
+/// @example scss
+///   $tokens: theme.validation(("text-color": darkcyan, "font-size": 1rem), ("text-color": coral));
+///   // ("text-color": coral)
 ///
-/// @return {Map} The validated tokens map (unchanged).
+/// @param {map | list} $refs - The reference schema: a map, or a list of supported keys.
+/// @param {map} $tokens - The user-provided tokens.
+///
+/// @return {map} `$tokens`, unchanged.
+///
+/// @throw Unsupported token: '<key>'. Supported tokens: '<keys>'
+/// @throw Unsupported token: '<key>' in '<path>'. Supported tokens: '<keys>'
+///
+/// @access public
 ///
 @function validation($refs, $tokens) {
     @return -validate($refs, $tokens);
 }
 
 ///
-/// Private recursive body of `validation()`. `$parent` is the path of the nested map being
-/// checked, used to point at the faulty key in the error message.
+/// Recursive body of `validation()`.
+///
+/// @param {map | list} $refs - The reference schema at this level.
+/// @param {map} $tokens - The tokens at this level.
+/// @param {string} $parent [null] - Path of the nested map being checked, for the error message.
+///
+/// @return {map} `$tokens`, unchanged.
+///
+/// @access private
 ///
 @function -validate($refs, $tokens, $parent: null) {
     $supported-tokens: if(sass(type.is-map($refs)): map.keys($refs); else: $refs);
@@ -72,13 +94,19 @@
 }
 
 ///
-/// Transforms a tokens map into `var()` CSS custom property references.
-/// Handles nested maps recursively.
+/// Turn a tokens map into `var()` references with the token values as fallbacks. Nested maps stay
+/// nested, and `null` values are kept as they are.
 ///
-/// @param {Map} $tokens - The tokens map.
-/// @param {String} $namespace - The namespace (without prefix). Default: `null`.
+/// @example scss
+///   $refs: theme.refs(("text-color": darkcyan), "button");
+///   // ("text-color": var(--mg-button-text-color, darkcyan))
 ///
-/// @return {Map} The transformed tokens map.
+/// @param {map} $tokens - The tokens map.
+/// @param {string} $namespace [null] - Namespace to prepend, without the prefix.
+///
+/// @return {map} The same structure, each value replaced by its `var()` reference.
+///
+/// @access public
 ///
 @function refs($tokens, $namespace: null) {
     @each $key, $value in $tokens {
@@ -99,27 +127,55 @@
 }
 
 ///
-/// Returns a CSS `var()` reference for a token name, using the configured `$prefix`.
-/// Use this to create cross-namespace token references without hardcoding the prefix.
+/// Reference a token by name, behind the configured `$prefix`: use it to alias a token from another
+/// namespace without hardcoding the prefix.
 ///
-/// @param {String} $token - The token name (may include namespace, e.g. `"sys-primary"`).
+/// @example scss
+///   .foo {
+///     color: theme.ref("sys-primary");
+///   }
 ///
-/// @return {String} The CSS variable reference.
+/// @example css
+///   .foo {
+///     color: var(--mg-sys-primary);
+///   }
+///
+/// @param {string} $token - The token name, namespace included.
+///
+/// @return {string} The `var()` reference, without fallback.
+///
+/// @throw name() needs at least one non-null part.
+///
+/// @access public
 ///
 @function ref($token) {
     @return var.create(name($token));
 }
 
 ///
-/// Returns a CSS `var()` reference for a single token.
-/// Throws `@error` if the token does not exist in the map or is a nested map.
+/// Reference a single token of a map, optionally with its value as fallback.
 ///
-/// @param {Map} $tokens - The tokens map.
-/// @param {String} $token - The token key.
-/// @param {String} $namespace - The namespace (without prefix). Default: `null`.
-/// @param {Boolean} $fallback - Whether to include the fallback value. Default: `false`.
+/// @example scss
+///   .foo {
+///     color: theme.variable(("text-color": darkcyan), "text-color", "button", $fallback: true);
+///   }
 ///
-/// @return {String} The CSS variable reference.
+/// @example css
+///   .foo {
+///     color: var(--mg-button-text-color, darkcyan);
+///   }
+///
+/// @param {map} $tokens - The tokens map.
+/// @param {string} $token - The token key to reference.
+/// @param {string} $namespace [null] - Namespace to prepend, without the prefix.
+/// @param {boolean} $fallback [false] - Add the token value as fallback.
+///
+/// @return {string} The `var()` reference.
+///
+/// @throw Unknown token: '<key>'. Available tokens: '<keys>'
+/// @throw Token '<key>' is a nested map. variable() only supports top-level, non-map tokens.
+///
+/// @access public
 ///
 @function variable($tokens, $token, $namespace: null, $fallback: false) {
     @if not map.has-key($tokens, $token) {
