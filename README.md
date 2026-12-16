@@ -1,148 +1,107 @@
 # Magnesium
 
-[![Version](https://flat.badgen.net/npm/v/@magnesium/theme)](https://www.npmjs.com/package/@magnesium/theme)
-[![Downloads](https://flat.badgen.net/npm/dt/@magnesium/theme)](https://www.npmjs.com/package/@magnesium/theme)
-[![License](https://flat.badgen.net/npm/license/@magnesium/theme)](https://www.npmjs.com/package/@magnesium/theme)
+[![npm version](https://img.shields.io/npm/v/@magnesium/theme?style=flat-square)](https://www.npmjs.com/package/@magnesium/theme)
+[![npm downloads](https://img.shields.io/npm/dm/@magnesium/theme?style=flat-square)](https://www.npmjs.com/package/@magnesium/theme)
+[![License](https://img.shields.io/npm/l/@magnesium/theme?style=flat-square)](https://github.com/magnesiumlabs/magnesium/blob/main/LICENSE.md)
+[![Docs](https://img.shields.io/badge/docs-magnesium.dev-blue?style=flat-square)](https://magnesium.dev/guide/getting-started)
 
-## Introduction
+[![Magnesium](https://raw.githubusercontent.com/magnesiumlabs/magnesium/main/.github/banner.svg)](https://magnesium.dev/guide/getting-started)
 
-Sass toolkit for managing design tokens as CSS custom properties. The model is **define → emit → consume**: declare
-tokens as plain Sass maps, emit them as scoped, prefixed custom properties, then reference them in your rules.
+A Sass toolkit for managing design tokens as CSS custom properties. Declare tokens as plain Sass maps, emit them as
+scoped, prefixed custom properties, then reference them in your rules: **define → emit → consume**.
 
-<div align="center">
-
-![Magnesium](.github/banner.svg)
-
-</div>
-
-This README is a quick overview, the full guides and API reference live at **[magnesium.dev](https://magnesium.dev)**.
-
-## Why not plain custom properties?
-
-Writing `--button-text-color: darkcyan` by hand works right up until the token set grows. Magnesium adds three things on
-top of it:
-
-- **A typo becomes a build error.** `theme()` checks every token against a reference schema, so a misspelled key stops
-  the compilation instead of quietly emitting a property that nothing ever reads.
-- **One source of truth.** The same Sass map produces the declarations, the `var()` references and their fallbacks, so
-  the side that defines a token and the side that consumes it cannot drift apart.
-- **One prefix to change.** Every custom property is namespaced through `$prefix`, so renaming it is a single line
-  rather than a find-and-replace across the codebase.
-
-Magnesium ships no theme, no components and no reset &mdash; only the plumbing to declare tokens and read them back.
-
-## Requirements
-
-| Dependency | Version      |
-|------------|--------------|
-| Node.js    | `>= 22`      |
-| Sass       | `>= 1.104.1` |
-
-## Installing
+## Installation
 
 ```shell
 npm install @magnesium/theme
 ```
 
-## Playground
+Requires Node.js `>= 22` and Dart Sass `^1.104.1` (`sass` or `sass-embedded`), with `node_modules` on the Sass load
+path.
 
-Try it live on StackBlitz:
-
-[![Open in StackBlitz](https://developer.stackblitz.com/img/open_in_stackblitz.svg)](https://stackblitz.com/~/github.com/magnesiumlabs/magnesium)
-
-Or run it locally:
-
-```shell
-npm run dev
-```
-
-## Usage
-
-Configure the prefix once, at your compilation entry point, then define, emit and consume tokens:
+## Quick start
 
 ```scss
 @use "@magnesium/theme" with ($prefix: "ds");
 
-// 1. Define — plain Sass maps, no output.
-$tokens: ("text-color": darkcyan);
+// 1. Define: plain Sass maps, no output.
+$tokens: (
+    "text-color": darkcyan,
+    "font-size": 1rem
+);
 
-// 2. Emit — declare them as custom properties.
+// 2. Emit: declare them as custom properties.
 :root {
-    @include theme.emit($tokens, "button"); // --ds-button-text-color: darkcyan;
+    @include theme.emit($tokens, "button");
 }
 
-// 3. Consume — reference them in your rules.
+// 3. Consume: reference them in your rules.
 .button {
-    color: theme.variable($tokens, "text-color", "button"); // var(--ds-button-text-color)
+    color: theme.variable($tokens, "text-color", "button");
 }
 ```
 
-Emit and consume derive the custom property name from the same `$prefix` and `$namespace`, so the two sides cannot
-drift apart.
+```css
+:root {
+    --ds-button-text-color: darkcyan;
+    --ds-button-font-size: 1rem;
+}
 
-### Options
+.button {
+    color: var(--ds-button-text-color);
+}
+```
 
-| Option    | Description                                                                        |
-|-----------|------------------------------------------------------------------------------------|
-| `$prefix` | Global prefix for all custom properties. Set to `false` to disable. Default: `mg`. |
+Try it live on [StackBlitz](https://stackblitz.com/~/github.com/magnesiumlabs/magnesium), or run `npm run dev` in a
+clone of this repository.
 
-> Configure `$prefix` once. Setting it in multiple files causes a Sass error. With the `pkg:` importer, use
-> `@use "pkg:@magnesium/theme"`.
+## Configuration
+
+Set the global prefix once, at your compilation entry point (default `mg`, `false` to disable):
+
+```scss
+@use "@magnesium/theme" with (
+    $prefix: "ds"
+);
+```
+
+See [Configuration](https://magnesium.dev/guide/configuration) for details.
 
 ## API
 
-The split follows the model: mixins emit CSS, functions return values.
+### Mixins
 
-### Define
+| Mixin | Description |
+|---|---|
+| [`emit()`](https://magnesium.dev/guide/mixins#emit) | Emits custom property declarations from a tokens map, filtered and wrapped in `@layer` on demand. |
+| [`theme()`](https://magnesium.dev/guide/mixins#theme) | Validates tokens against a reference schema, then emits them. |
+| [`scheme()`](https://magnesium.dev/guide/mixins#scheme) | Scopes content to a color scheme, through `prefers-color-scheme` or a selector. |
 
-Tokens are plain Sass maps — there is no API to learn. Nest them freely, nested maps are flattened on emit. One
-function guards the shape:
+### Functions
 
-| Function                     | Description                                                                   |
-|------------------------------|-------------------------------------------------------------------------------|
-| `validation($refs, $tokens)` | Validates tokens against a reference schema; throws `@error` on unknown keys. |
+| Function | Description |
+|---|---|
+| [`variable()`](https://magnesium.dev/guide/functions#variable) | `var()` reference to a single token, with optional fallback. |
+| [`ref()`](https://magnesium.dev/guide/functions#ref) | `var()` reference from a token name alone, without hardcoding the prefix. |
+| [`refs()`](https://magnesium.dev/guide/functions#refs) | Tokens map turned into `var()` references with fallbacks. |
+| [`validation()`](https://magnesium.dev/guide/functions#validation) | Checks tokens against a reference schema; throws on unknown keys. |
+| [`name()`](https://magnesium.dev/guide/functions#name) | Hyphenated, prefixed custom property name. |
 
-### Emit
+## Migrating from v4
 
-| Mixin                                                           | Description                                                                                                      |
-|-----------------------------------------------------------------|------------------------------------------------------------------------------------------------------------------|
-| `emit($tokens, $namespace, $include, $exclude, $layer)`         | Emits CSS custom property declarations. Filter keys with `$include` / `$exclude`, wrap in `@layer` via `$layer`. |
-| `theme($refs, $tokens, $namespace, $include, $exclude, $layer)` | `validation()` then `emit()` in one call. Throws `@error` on unknown tokens.                                     |
-| `scheme($scheme, $selector, $layer)`                            | Scopes `@content` to a color scheme via `@media (prefers-color-scheme)`, or an explicit `$selector`.             |
-
-`$include` / `$exclude` match top-level keys only: a nested map is kept or dropped as a whole.
-
-### Consume
-
-| Function                                           | Description                                                                                              |
-|----------------------------------------------------|----------------------------------------------------------------------------------------------------------|
-| `variable($tokens, $token, $namespace, $fallback)` | Returns a `var()` reference for a single token. Throws `@error` if the token is missing from the map.    |
-| `ref($token)`                                      | Returns a `var()` reference from a token name alone, without hardcoding the prefix.                      |
-| `refs($tokens, $namespace)`                        | Transforms a tokens map into `var()` references with fallbacks. Pass the result to `emit()` to alias it. |
-| `name($name...)`                                   | Builds the hyphenated, prefixed name. Shared by everything above, which keeps emit and consume in sync.  |
-
-See [magnesium.dev](https://magnesium.dev) for parameters and examples.
-
-## Migration from v4
-
-The v4 API is **deprecated** and will be removed in v6. Import the compatibility layer to keep it working while you
-migrate — each deprecated call emits a `@warn`:
+The v4 API is deprecated and will be removed in v6. The compatibility layer keeps it working while you migrate, with a
+`@warn` on each deprecated call:
 
 ```scss
 @use "@magnesium/theme/compat" as theme;
 ```
 
-| v4                                                | v5                                             |
-|---------------------------------------------------|------------------------------------------------|
-| `config($prefix: "ds")`                           | `@use "@magnesium/theme" with ($prefix: "ds")` |
-| `create-name("button", "color")`                  | `name("button", "color")`                      |
-| `create-theme-vars($tokens, "button")`            | `refs($tokens, "button")`                      |
-| `emit-variable($tokens, "token", true, "button")` | `variable($tokens, "token", "button", true)`   |
-| `emit-custom-props($tokens, "button")`            | `emit($tokens, "button")`                      |
-| `emit-theme-vars($refs)`                          | `emit($tokens, "button")`                      |
-| `emit-color-scheme("dark")`                       | `scheme("dark")`                               |
+See the [migration guide](https://magnesium.dev/guide/migration) for the full API mapping.
 
-> `emit-theme-vars()` re-emitted the values carried by a `create-theme-vars()` map, so it maps back to the raw tokens.
-> Passing a `refs()` map to `emit()` is a different operation — it declares aliases pointing at another layer.
+## Documentation
 
-See the full [migration guide](https://magnesium.dev/guide/migration.html) for before/after examples.
+Full reference, patterns and troubleshooting on **[magnesium.dev](https://magnesium.dev/guide/getting-started)**.
+
+## License
+
+[MIT](https://github.com/magnesiumlabs/magnesium/blob/main/LICENSE.md)
