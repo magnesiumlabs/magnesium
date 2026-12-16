@@ -56,6 +56,16 @@ describe('errors', () => {
     });
 
     describe('emit()', () => {
+        it('Should throw on a list of tokens.', () => {
+            expect(() => compile('.a { @include theme.emit(("a", "b"), "x"); }'))
+                .toThrow('emit() expects a map of tokens, got');
+        });
+
+        it('Should throw on a single value.', () => {
+            expect(() => compile('.a { @include theme.emit(darkcyan, "x"); }'))
+                .toThrow('emit() expects a map of tokens, got \'darkcyan\'.');
+        });
+
         it('Should throw on a $layer outside a style rule.', () => {
             expect(() => compile('@include theme.emit(("a": 1), "x", $layer: "l");'))
                 .toThrow('emit() outputs declarations: include it inside a style rule, such as :root.');

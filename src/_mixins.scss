@@ -3,6 +3,7 @@
 // ============================================================================================= //
 
 @use "sass:list";
+@use "sass:meta";
 @use "@unsass/css";
 @use "@unsass/css/custom-properties";
 @use "@unsass/string";
@@ -11,8 +12,8 @@
 
 ///
 /// Emits CSS custom properties declarations from a tokens map.
-/// Throws `@error` when `$layer` is used outside a style rule: Sass rejects bare declarations at
-/// the root, but not inside a root `@layer`.
+/// Throws `@error` when `$tokens` is not a map, and when `$layer` is used outside a style rule:
+/// Sass rejects bare declarations at the root, but not inside a root `@layer`.
 ///
 /// @param {Map} $tokens - The tokens map.
 /// @param {String} $namespace - The namespace (without prefix). Default: `null`.
@@ -21,6 +22,10 @@
 /// @param {String} $layer - A CSS cascade layer name. Default: `null`.
 ///
 @mixin emit($tokens, $namespace: null, $include: null, $exclude: null, $layer: null) {
+    @if not type.is-map($tokens) and list.length($tokens) > 0 {
+        @error "emit() expects a map of tokens, got '#{meta.inspect($tokens)}'.";
+    }
+
     @if $layer {
         @if not & {
             @error "emit() outputs declarations: include it inside a style rule, such as :root.";
