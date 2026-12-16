@@ -128,5 +128,10 @@ describe('errors', () => {
             expect(() => compile('@include theme.scheme("blue", $layer: "l") { a { b: c; } }'))
                 .toThrow('Invalid color scheme \'blue\'.');
         });
+
+        it('Should throw on $selector and $media outside a style rule.', () => {
+            expect(() => compile('@include theme.scheme("dark", $selector: ".x", $media: true) { b: c; }'))
+                .toThrow('scheme() with $selector and $media shares its declarations');
+        });
     });
 });

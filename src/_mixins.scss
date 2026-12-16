@@ -101,6 +101,11 @@
 /// Scope styles to a color scheme: a `prefers-color-scheme` media query by default, or a selector
 /// rule when `$selector` is given.
 ///
+/// With both `$selector` and `$media`, one call emits the media query and then the selector rule,
+/// so the system preference applies and a theme toggle can still force the scheme. Include it inside
+/// a style rule such as `:root`: both blocks share the same declarations. Use `&` in `$selector`
+/// to target that rule, as in `"&[data-theme='dark']"`.
+///
 /// @example scss
 ///   :root {
 ///     @include theme.scheme("dark") {
@@ -115,17 +120,37 @@
 ///     }
 ///   }
 ///
+/// @example scss
+///   :root {
+///     @include theme.scheme("dark", $selector: "&[data-theme='dark']", $media: true) {
+///       --mg-text-color: white;
+///     }
+///   }
+///
+/// @example css
+///   @media (prefers-color-scheme: dark) {
+///     :root {
+///       --mg-text-color: white;
+///     }
+///   }
+///
+///   :root[data-theme='dark'] {
+///     --mg-text-color: white;
+///   }
+///
 /// @param {string} $scheme ["light"] - The color scheme, `"light"` or `"dark"`.
 /// @param {string} $selector [null] - Selector to scope the styles to, instead of the media query.
 /// @param {string} $layer [null] - Cascade layer to wrap the output in.
+/// @param {boolean} $media [false] - With `$selector`, emit the media query too, before the selector rule.
 ///
 /// @content Styles applied to the color scheme.
 ///
 /// @throw Invalid color scheme '<value>'. Choose one of 'light, dark'.
+/// @throw scheme() with $selector and $media shares its declarations: include it inside a style rule, such as :root.
 ///
 /// @access public
 ///
-@mixin scheme($scheme: "light", $selector: null, $layer: null) {
+@mixin scheme($scheme: "light", $selector: null, $layer: null, $media: false) {
     $valid: ("light", "dark");
 
     @if list.index($valid, $scheme) == null {
@@ -134,11 +159,21 @@
 
     @if $layer {
         @layer #{$layer} {
-            @include scheme($scheme, $selector) {
+            @include scheme($scheme, $selector, $media: $media) {
                 @content;
             }
         }
     } @else if $selector {
+        @if $media {
+            @if not & {
+                @error "scheme() with $selector and $media shares its declarations: include it inside a style rule, such as :root.";
+            }
+
+            @media (prefers-color-scheme: $scheme) {
+                @content;
+            }
+        }
+
         #{$selector} {
             @content;
         }

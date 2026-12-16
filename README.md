@@ -75,7 +75,7 @@ See [Configuration](https://magnesium.dev/guide/configuration) for details.
 |---|---|
 | [`emit()`](https://magnesium.dev/guide/mixins#emit) | Emits custom property declarations from a tokens map, filtered and wrapped in `@layer` on demand. |
 | [`theme()`](https://magnesium.dev/guide/mixins#theme) | Validates tokens against a reference schema, then emits them. |
-| [`scheme()`](https://magnesium.dev/guide/mixins#scheme) | Scopes content to a color scheme, through `prefers-color-scheme` or a selector. |
+| [`scheme()`](https://magnesium.dev/guide/mixins#scheme) | Scopes content to a color scheme, through `prefers-color-scheme`, a selector, or both in one call with `$media`. |
 
 `$include` / `$exclude` take keys, or dotted paths such as `"padding.top"` to reach a nested key; a key alone keeps or drops its nested map as a whole.
 

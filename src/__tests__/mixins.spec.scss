@@ -644,6 +644,76 @@
                 }
             }
 
+            @include it("Should emit the media query then the selector with $media.") {
+                @include assert {
+                    @include output(false) {
+                        .test {
+                            @include mixins.scheme("dark", $selector: "&[data-theme='dark']", $media: true) {
+                                color: white;
+                            }
+                        }
+                    }
+
+                    @include expect(false) {
+                        @media (prefers-color-scheme: dark) {
+                            .test {
+                                color: white;
+                            }
+                        }
+
+                        .test[data-theme=dark] {
+                            color: white;
+                        }
+                    }
+                }
+            }
+
+            @include it("Should ignore $media without $selector.") {
+                @include assert {
+                    @include output(false) {
+                        .test {
+                            @include mixins.scheme("dark", $media: true) {
+                                color: white;
+                            }
+                        }
+                    }
+
+                    @include expect(false) {
+                        @media (prefers-color-scheme: dark) {
+                            .test {
+                                color: white;
+                            }
+                        }
+                    }
+                }
+            }
+
+            @include it("Should wrap the media query and the selector in a named @layer.") {
+                @include assert {
+                    @include output(false) {
+                        .test {
+                            @include mixins.scheme("dark", $selector: "&.dark", $layer: "tokens", $media: true) {
+                                color: white;
+                            }
+                        }
+                    }
+
+                    @include expect(false) {
+                        @layer tokens {
+                            @media (prefers-color-scheme: dark) {
+                                .test {
+                                    color: white;
+                                }
+                            }
+
+                            .test.dark {
+                                color: white;
+                            }
+                        }
+                    }
+                }
+            }
+
             @include it("Should wrap the media query in a named @layer.") {
                 @include assert {
                     @include output(false) {
