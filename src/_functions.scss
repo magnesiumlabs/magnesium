@@ -23,7 +23,8 @@
 
 ///
 /// Validates user-provided tokens against a reference schema.
-/// Throws `@error` if a token is not in the supported list.
+/// Throws `@error` if a token is not in the supported list. When both the schema and the tokens
+/// hold a nested map under the same key, the nested keys are validated too.
 ///
 /// @param {List|Map} $refs - A list or map of supported tokens.
 /// @param {Map} $tokens - The user-provided tokens map.
@@ -31,11 +32,27 @@
 /// @return {Map} The validated tokens map (unchanged).
 ///
 @function validation($refs, $tokens) {
+    @return -validate($refs, $tokens);
+}
+
+///
+/// Private recursive body of `validation()`. `$parent` is the path of the nested map being
+/// checked, used to point at the faulty key in the error message.
+///
+@function -validate($refs, $tokens, $parent: null) {
     $supported-tokens: if(sass(type.is-map($refs)): map.keys($refs); else: $refs);
 
     @each $token, $value in $tokens {
         @if list.index($supported-tokens, $token) == null {
+            @if $parent {
+                @error "Unsupported token: '#{$token}' in '#{$parent}'. Supported tokens: '#{$supported-tokens}'";
+            }
+
             @error "Unsupported token: '#{$token}'. Supported tokens: '#{$supported-tokens}'";
+        }
+
+        @if type.is-map($refs) and type.is-map(map.get($refs, $token)) and type.is-map($value) {
+            $nested: -validate(map.get($refs, $token), $value, string.combine($parent, $token));
         }
     }
 

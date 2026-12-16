@@ -31,12 +31,27 @@ describe('errors', () => {
             expect(() => compile('$x: theme.validation(("a", "c"), ("b": 2));'))
                 .toThrow('Unsupported token: \'b\'. Supported tokens: \'a, c\'');
         });
+
+        it('Should throw on a nested token missing from the schema.', () => {
+            expect(() => compile('$x: theme.validation(("padding": ("top": 1px)), ("padding": ("topp": 2px)));'))
+                .toThrow('Unsupported token: \'topp\' in \'padding\'. Supported tokens: \'top\'');
+        });
+
+        it('Should point at the full path of a deeply nested token.', () => {
+            expect(() => compile('$x: theme.validation(("a": ("b": ("c": 1))), ("a": ("b": ("d": 2))));'))
+                .toThrow('Unsupported token: \'d\' in \'a-b\'.');
+        });
     });
 
     describe('theme()', () => {
         it('Should throw on a token missing from the schema.', () => {
             expect(() => compile('.a { @include theme.theme(("a": 1), ("b": 2)); }'))
                 .toThrow('Unsupported token: \'b\'');
+        });
+
+        it('Should throw on a nested token missing from the schema.', () => {
+            expect(() => compile('.a { @include theme.theme(("padding": ("top": 1px)), ("padding": ("topp": 2px)), "btn"); }'))
+                .toThrow('Unsupported token: \'topp\' in \'padding\'.');
         });
     });
 

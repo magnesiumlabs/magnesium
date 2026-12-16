@@ -47,6 +47,23 @@
 
                 @include assert-equal(functions.validation($refs, $tokens), $tokens);
             }
+
+            @include it("Should return validated tokens with nested maps.") {
+                $refs: (
+                    "padding": (
+                        "top": 12px,
+                        "bottom": 8px
+                    )
+                );
+
+                $tokens: (
+                    "padding": (
+                        "top": 16px
+                    )
+                );
+
+                @include assert-equal(functions.validation($refs, $tokens), $tokens);
+            }
         }
 
         @include describe("refs()") {
