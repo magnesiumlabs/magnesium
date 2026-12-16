@@ -226,23 +226,17 @@
     @each $key, $value in $tokens {
         $key-path: if(sass($path): "#{$path}.#{$key}"; else: "#{$key}");
 
-        @if not $exclude or list.index($exclude, $key-path) == null {
-            @if not $include or list.index($include, $key-path) != null {
-                @if type.is-map($value) {
-                    $value: filter($value, null, $exclude, $key-path);
+        $selected: not $include or list.index($include, $key-path) != null;
 
-                    @if list.length($value) > 0 {
-                        $filtered: map.set($filtered, $key, $value);
-                    }
-                } @else {
-                    $filtered: map.set($filtered, $key, $value);
-                }
-            } @else if type.is-map($value) and -has-descendant($include, $key-path) {
-                $value: filter($value, $include, $exclude, $key-path);
+        @if not $exclude or list.index($exclude, $key-path) == null {
+            @if type.is-map($value) and ($selected or -has-descendant($include, $key-path)) {
+                $value: filter($value, if(sass($selected): null; else: $include), $exclude, $key-path);
 
                 @if list.length($value) > 0 {
                     $filtered: map.set($filtered, $key, $value);
                 }
+            } @else if $selected {
+                $filtered: map.set($filtered, $key, $value);
             }
         }
     }
