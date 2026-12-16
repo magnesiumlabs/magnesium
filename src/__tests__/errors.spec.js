@@ -8,7 +8,7 @@
 import { fileURLToPath } from 'url';
 import * as sass from 'sass';
 
-const root = fileURLToPath(new URL('..', import.meta.url));
+const root = fileURLToPath(new URL('../..', import.meta.url));
 
 function compile(source) {
     return sass.compileString(`@use "index" as theme;\n${source}`, {
