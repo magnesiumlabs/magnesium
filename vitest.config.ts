@@ -8,7 +8,7 @@ export default defineConfig({
     test: {
         globals: true,
         include: [
-            '**/__tests__/scss.spec.js'
+            '**/__tests__/*.spec.js'
         ],
         reporters: [
             'default',
