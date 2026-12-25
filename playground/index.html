@@ -4,348 +4,348 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Magnesium Playground</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Martian+Mono:wdth,wght@87.5,400;87.5,600&family=Schibsted+Grotesk:wght@500;600;700&display=swap">
     <link rel="stylesheet" href="./playground.scss">
 </head>
 <body>
-    <header class="masthead">
-        <div class="masthead__inner">
-            <div>
-                <h1 class="masthead__title">Magnesium</h1>
-                <p class="masthead__tagline">
-                    Every element below is styled by CSS custom properties emitted through the API.
-                    The library ships no theme &mdash; these tokens are the playground's own.
-                </p>
-                <p class="masthead__meta">
-                    <code>@use "@magnesium/theme" with ($prefix: "ds")</code>
-                </p>
-            </div>
+    <main class="playground">
+        <section class="source" aria-label="Source">
+            <header class="source__head">
+                <h1 class="brand">
+                    <svg class="brand__mark" viewBox="74 4 180 180" aria-hidden="true">
+                        <rect x="78" y="8" width="172" height="172" rx="39" fill="none" stroke="currentcolor" stroke-width="8"/>
+                        <path fill="currentcolor" d="M115 117.96L105.08 117.96L105.08 61.96L113.64 61.96L138.12 102.84L133.64 102.84L157.72 61.96L166.28 61.96L166.36 117.96L156.52 117.96L156.44 77.40L158.52 77.40L138.04 111.56L133.40 111.56L112.60 77.40L115 77.40L115 117.96M199.88 134.04Q193.96 134.04 188.32 132.48Q182.68 130.92 179.08 127.96L183.56 120.44Q186.36 122.76 190.64 124.16Q194.92 125.56 199.32 125.56Q206.36 125.56 209.64 122.32Q212.92 119.08 212.92 112.60L212.92 105L213.72 95.32L213.40 85.64L213.40 75.24L222.92 75.24L222.92 111.48Q222.92 123.08 217 128.56Q211.08 134.04 199.88 134.04M198.60 116.04Q192.52 116.04 187.60 113.44Q182.68 110.84 179.84 106.20Q177 101.56 177 95.32Q177 89.16 179.84 84.52Q182.68 79.88 187.60 77.32Q192.52 74.76 198.60 74.76Q204.04 74.76 208.36 76.92Q212.68 79.08 215.28 83.64Q217.88 88.20 217.88 95.32Q217.88 102.44 215.28 107.04Q212.68 111.64 208.36 113.84Q204.04 116.04 198.60 116.04M200.12 107.56Q203.88 107.56 206.84 106Q209.80 104.44 211.44 101.68Q213.08 98.92 213.08 95.32Q213.08 91.72 211.44 88.96Q209.80 86.20 206.84 84.72Q203.88 83.24 200.12 83.24Q196.36 83.24 193.36 84.72Q190.36 86.20 188.72 88.96Q187.08 91.72 187.08 95.32Q187.08 98.92 188.72 101.68Q190.36 104.44 193.36 106Q196.36 107.56 200.12 107.56Z"/>
+                    </svg>
+                    Magnesium
+                </h1>
+                <a class="brand__docs" href="https://magnesium.dev/guide/getting-started">Documentation</a>
+            </header>
 
-            <div class="segmented" role="group" aria-label="Color scheme">
-                <button type="button" class="segmented__item is-active" data-scheme="auto">Auto</button>
-                <button type="button" class="segmented__item" data-scheme="light">Light</button>
-                <button type="button" class="segmented__item" data-scheme="dark">Dark</button>
-            </div>
-        </div>
-    </header>
+            <nav class="examples" aria-label="Examples"></nav>
 
-    <main class="page">
-        <!-- emit() -->
-        <section class="feature">
-            <div class="feature__head">
-                <h2 class="feature__name">emit<span>()</span></h2>
-                <p class="feature__sig">emit($tokens, $namespace, $include, $exclude, $layer)</p>
-                <p class="feature__desc">
-                    Turns a Sass map into custom property declarations. Nested maps flatten into hyphenated
-                    names, and <code>null</code> values are skipped entirely.
-                </p>
-            </div>
-
-            <div class="feature__body">
-                <div class="preview">
-                    <div class="swatches">
-                        <div class="swatch"><i style="background: var(--ds-color-primary)"></i>primary</div>
-                        <div class="swatch"><i style="background: var(--ds-color-surface-sunken)"></i>surface-sunken</div>
-                        <div class="swatch"><i style="background: var(--ds-color-on-surface)"></i>on-surface</div>
-                        <div class="swatch"><i style="background: var(--ds-color-muted)"></i>muted</div>
-                        <div class="swatch"><i style="background: var(--ds-color-error)"></i>error</div>
-                        <div class="swatch"><i style="background: var(--ds-color-success)"></i>success</div>
-                    </div>
-                </div>
-
-                <div class="code">
-                    <pre class="code__block" data-lang="scss">$colors: (
-    "primary": #4f46e5,
-    "error": #dc2626
-);
-
-:root {
-    @include theme.emit($colors, "color");
-}</pre>
-                    <pre class="code__block" data-lang="css">:root {
-    --ds-color-primary: #4f46e5;
-    --ds-color-error: #dc2626;
-}</pre>
-                </div>
+            <div class="editor">
+                <pre class="editor__highlight" aria-hidden="true"></pre>
+                <textarea class="editor__input" aria-label="SCSS source" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
             </div>
         </section>
 
-        <!-- variable() -->
-        <section class="feature">
-            <div class="feature__head">
-                <h2 class="feature__name">variable<span>()</span></h2>
-                <p class="feature__sig">variable($tokens, $token, $namespace, $fallback)</p>
-                <p class="feature__desc">
-                    Returns a <code>var()</code> reference for one token. With <code>$fallback: true</code> the
-                    map value is inlined, so the component still renders if the property was never emitted.
-                    An unknown key raises an <code>@error</code> at compile time.
-                </p>
-            </div>
-
-            <div class="feature__body">
-                <div class="preview">
-                    <div class="row">
-                        <button class="button">Filled</button>
-                        <button class="button button--outlined">Outlined</button>
-                        <button class="button button--danger">Danger</button>
-                    </div>
-                    <p class="preview__note">No <code>:root</code> declaration backs these buttons &mdash; the fallbacks carry them.</p>
-                </div>
-
-                <div class="code">
-                    <pre class="code__block" data-lang="scss">.button {
-    background: theme.variable(
-        $button, "container-color", "button", true
-    );
-}</pre>
-                    <pre class="code__block" data-lang="css">.button {
-    background: var(--ds-button-container-color, #4f46e5);
-}</pre>
+        <section class="result" aria-label="Result">
+            <div class="stage">
+                <iframe class="stage__frame" title="Preview"></iframe>
+                <div class="schemes" role="group" aria-label="Color scheme" hidden>
+                    <button type="button" data-scheme="" aria-pressed="true">System</button>
+                    <button type="button" data-scheme="light" aria-pressed="false">Light</button>
+                    <button type="button" data-scheme="dark" aria-pressed="false">Dark</button>
                 </div>
             </div>
-        </section>
 
-        <!-- refs() -->
-        <section class="feature">
-            <div class="feature__head">
-                <h2 class="feature__name">refs<span>()</span></h2>
-                <p class="feature__sig">refs($tokens, $namespace)</p>
-                <p class="feature__desc">
-                    Rewrites a whole map into <code>var()</code> references, recursing through nested maps.
-                    You keep the map shape and read it with <code>map.get()</code>, so a token is declared once
-                    and consumed everywhere. Here the fallbacks are themselves tokens, which is why the card
-                    follows the scheme without ever emitting <code>--ds-card-*</code>.
-                </p>
-            </div>
-
-            <div class="feature__body">
-                <div class="preview">
-                    <article class="card">
-                        <h3 class="card__title">Design tokens</h3>
-                        <p class="card__text">
-                            This card's background, border, radius and padding all come out of a single
-                            transformed map.
-                        </p>
-                        <div class="row">
-                            <button class="button">Action</button>
-                            <button class="button button--outlined">Cancel</button>
-                        </div>
-                    </article>
+            <div class="output">
+                <div class="output__head">
+                    <p class="output__note"></p>
+                    <button type="button" class="output__reset" hidden>Reset example</button>
                 </div>
-
-                <div class="code">
-                    <pre class="code__block" data-lang="scss">$card: (
-    "bg": theme.ref("color-surface-raised"),
-    "radius": 14px
-);
-
-$refs: theme.refs($card, "card");
-
-.card {
-    background: map.get($refs, "bg");
-    border-radius: map.get($refs, "radius");
-}</pre>
-                    <pre class="code__block" data-lang="css">.card {
-    background: var(--ds-card-bg, var(--ds-color-surface-raised));
-    border-radius: var(--ds-card-radius, 14px);
-}</pre>
-                </div>
-            </div>
-        </section>
-
-        <!-- theme() -->
-        <section class="feature">
-            <div class="feature__head">
-                <h2 class="feature__name">theme<span>()</span></h2>
-                <p class="feature__sig">theme($refs, $tokens, $namespace, $include, $exclude, $layer)</p>
-                <p class="feature__desc">
-                    Validates a token map against a reference schema, then emits it. Any key absent from the
-                    schema stops the build with an <code>@error</code> &mdash; a typo becomes a compile failure
-                    instead of a property that silently never applies.
-                </p>
-            </div>
-
-            <div class="feature__body">
-                <div class="preview">
-                    <div class="row">
-                        <span class="badge">Success</span>
-                        <span class="badge badge--danger">Error</span>
-                        <span class="badge badge--neutral">Neutral</span>
-                    </div>
-                    <p class="preview__note">Same schema, three overrides &mdash; each one checked at compile time.</p>
-                </div>
-
-                <div class="code">
-                    <pre class="code__block" data-lang="scss">.badge {
-    @include theme.theme($badge, (
-        "bg-color": #16a34a
-    ), "badge");
-}</pre>
-                    <pre class="code__block" data-lang="scss">// "bg-colour" is not in the schema
-@include theme.theme($badge, (
-    "bg-colour": #16a34a
-), "badge");
-
-// Error: Unknown token: 'bg-colour'.</pre>
-                </div>
-            </div>
-        </section>
-
-        <!-- scheme() -->
-        <section class="feature">
-            <div class="feature__head">
-                <h2 class="feature__name">scheme<span>()</span></h2>
-                <p class="feature__sig">scheme($scheme, $selector, $layer)</p>
-                <p class="feature__desc">
-                    Scopes declarations to a color scheme. Without <code>$selector</code> it wraps them in
-                    <code>@media (prefers-color-scheme)</code>; with one, in that selector instead. The control
-                    in the header switches between both paths.
-                </p>
-            </div>
-
-            <div class="feature__body">
-                <div class="preview">
-                    <div class="scheme-demo">
-                        <div class="scheme-demo__row">
-                            <span class="dot dot--auto"></span>
-                            <div><strong>Auto</strong><span>the media query decides</span></div>
-                        </div>
-                        <div class="scheme-demo__row">
-                            <span class="dot dot--manual"></span>
-                            <div><strong>Light / Dark</strong><span>the selector overrides it</span></div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="code">
-                    <pre class="code__block" data-lang="scss">@include theme.scheme("dark") {
-    :root { @include theme.emit($dark, "color"); }
-}
-
-@include theme.scheme($selector: "[data-theme='dark']") {
-    @include theme.emit($dark, "color");
-}</pre>
-                    <pre class="code__block" data-lang="css">@media (prefers-color-scheme: dark) {
-    :root { --ds-color-surface: #0e0f13; }
-}
-
-[data-theme="dark"] {
-    --ds-color-surface: #0e0f13;
-}</pre>
-                </div>
-            </div>
-        </section>
-
-        <!-- ref() + name() -->
-        <section class="feature">
-            <div class="feature__head">
-                <h2 class="feature__name">ref<span>()</span> &amp; name<span>()</span></h2>
-                <p class="feature__sig">ref($token) &middot; name($name...)</p>
-                <p class="feature__desc">
-                    The two prefix-aware primitives. <code>ref()</code> points at a token from another namespace
-                    without holding its map; <code>name()</code> just builds the hyphenated string. Neither
-                    hardcodes <code>ds</code>, so renaming the prefix stays a one-line change.
-                </p>
-            </div>
-
-            <div class="feature__body">
-                <div class="preview">
-                    <p class="ref-demo">
-                        A <a href="#" class="link">link</a> colored through <code>ref()</code>, with no access
-                        to the color map.
-                    </p>
-                    <p class="name-demo">name("color", "primary") &rarr; <span class="name-demo__out"></span></p>
-                </div>
-
-                <div class="code">
-                    <pre class="code__block" data-lang="scss">.link {
-    color: theme.ref("color-primary");
-}
-
-.token::after {
-    content: "#{theme.name('color', 'primary')}";
-}</pre>
-                    <pre class="code__block" data-lang="css">.link {
-    color: var(--ds-color-primary);
-}
-
-.token::after {
-    content: "ds-color-primary";
-}</pre>
-                </div>
-            </div>
-        </section>
-
-        <!-- Options -->
-        <section class="feature">
-            <div class="feature__head">
-                <h2 class="feature__name">$include &middot; $exclude &middot; $layer</h2>
-                <p class="feature__sig">shared by emit() and theme()</p>
-                <p class="feature__desc">
-                    <code>$include</code> and <code>$exclude</code> filter which keys reach the output, so one
-                    map can serve several scopes. <code>$layer</code> wraps the result in a named cascade layer,
-                    which keeps token defaults beneath any unlayered override.
-                </p>
-            </div>
-
-            <div class="feature__body">
-                <div class="preview">
-                    <div class="swatches">
-                        <div class="swatch"><i style="background: var(--ds-status-info)"></i>info</div>
-                        <div class="swatch"><i style="background: var(--ds-status-warn)"></i>warn</div>
-                        <div class="swatch"><i style="background: var(--ds-status-danger)"></i>danger</div>
-                        <div class="swatch swatch--missing"><i></i>debug &mdash; excluded</div>
-                    </div>
-                    <p class="preview__note">
-                        The <code>debug</code> key exists in the map but never reached the CSS, so its swatch has
-                        nothing to paint with.
-                    </p>
-                </div>
-
-                <div class="code">
-                    <pre class="code__block" data-lang="scss">:root {
-    @include theme.emit(
-        $status, "status", $exclude: ("debug")
-    );
-
-    @include theme.emit(
-        ("accent": #db2777), "demo", $layer: "tokens"
-    );
-}</pre>
-                    <pre class="code__block" data-lang="css">:root {
-    --ds-status-info: #0284c7;
-    --ds-status-warn: #d97706;
-    --ds-status-danger: #dc2626;
-}
-
-@layer tokens {
-    :root { --ds-demo-accent: #db2777; }
-}</pre>
-                </div>
+                <pre class="output__css" tabindex="0" aria-label="Compiled CSS"></pre>
+                <p class="output__error" role="alert" hidden></p>
             </div>
         </section>
     </main>
 
-    <footer class="footer">
-        <p>Full guides and API reference at <a href="https://magnesium.dev" class="link">magnesium.dev</a></p>
-    </footer>
+    <script type="module">
+        import { compileString, Logger } from 'sass';
 
-    <script>
-        const root = document.documentElement;
-        const buttons = document.querySelectorAll('.segmented__item');
+        // The library itself, so the page always runs the local source.
+        const files = import.meta.glob([
+            '../index.scss',
+            '../src/*.scss',
+            '../node_modules/@unsass/**/*.scss'
+        ], { query: '?raw', import: 'default', eager: true, exhaustive: true });
 
-        buttons.forEach((button) => {
-            button.addEventListener('click', () => {
-                const scheme = button.dataset.scheme;
+        const importer = {
+            canonicalize(url) {
+                const path = url.startsWith('lib:/')
+                    ? url.slice(5)
+                    : url === '@magnesium/theme' ? 'index' : `node_modules/${url}`;
 
-                if (scheme === 'auto') {
-                    root.removeAttribute('data-theme');
-                } else {
-                    root.setAttribute('data-theme', scheme);
+                const match = [
+                    `${path}.scss`,
+                    path.replace(/([^/]+)$/, '_$1.scss'),
+                    `${path}/index.scss`,
+                    `${path}/_index.scss`
+                ].find((file) => `../${file}` in files);
+
+                return match ? new URL(`lib:/${match}`) : null;
+            },
+            load: (url) => ({ contents: files[`..${url.pathname}`], syntax: 'scss' })
+        };
+
+        const use = '@use "@magnesium/theme" with ($prefix: "ds");\n\n';
+
+        const examples = {
+            variable: {
+                note: 'Declare tokens once, emit them, then reference them by name.',
+                html: '<button class="button">Save changes</button>',
+                scss: `${use}$button: (
+    "fill": #d9f27a,
+    "ink": #0e3b2e,
+    "radius": 16px,
+    "space": 28px
+);
+
+:root {
+    @include theme.emit($button, "button");
+}
+
+.button {
+    background: theme.variable($button, "fill", "button");
+    border-radius: theme.variable($button, "radius", "button");
+    color: theme.variable($button, "ink", "button");
+    padding: theme.variable($button, "space", "button");
+}
+`
+            },
+            emit: {
+                note: 'emit() turns a map into custom properties. $exclude keeps 900 out of the CSS.',
+                html: `<div class="ramp">${[100, 300, 500, 700, 900].map((step) => `<i class="step-${step}">${step}</i>`).join('')}</div>`,
+                scss: `${use}$brand: (
+    100: #e9f8b0,
+    300: #b9dd4a,
+    500: #4b8a3a,
+    700: #1f6148,
+    900: #0e3b2e
+);
+
+:root {
+    @include theme.emit($brand, "brand", $exclude: (900,));
+}
+
+@each $step, $color in $brand {
+    .step-#{$step} {
+        background: theme.ref("brand-#{$step}");
+    }
+}
+`
+            },
+            refs: {
+                note: 'refs() turns a whole map into var() references. The values stay as fallbacks.',
+                html: '<article class="card"><h2>Magnesium ribbon</h2><p>Burns at 3,100 °C. Do not look straight at the flame.</p></article>',
+                scss: `@use "sass:map";
+${use}$card: (
+    "surface": #0e3b2e,
+    "ink": #fff,
+    "radius": 28px,
+    "space": 32px
+);
+
+.card {
+    $refs: theme.refs($card, "card");
+
+    background: map.get($refs, "surface");
+    border-radius: map.get($refs, "radius");
+    color: map.get($refs, "ink");
+    padding: map.get($refs, "space");
+}
+`
+            },
+            theme: {
+                note: 'theme() checks each variant against the reference map before emitting it.',
+                html: '<div class="row"><b class="badge">Draft</b><b class="badge badge--live">Live</b><b class="badge badge--failed">Failed</b></div>',
+                scss: `${use}$badge: (
+    "fill": #0e3b2e,
+    "ink": #fff
+);
+
+.badge {
+    @include theme.emit($badge, "badge");
+
+    background: theme.ref("badge-fill");
+    color: theme.ref("badge-ink");
+}
+
+.badge--live {
+    @include theme.theme($badge, ("fill": #c9f7d9, "ink": #0b5a2b), "badge");
+}
+
+.badge--failed {
+    @include theme.theme($badge, ("fill": #ffd9d6, "ink": #a01313), "badge");
+}
+`
+            },
+            scheme: {
+                note: 'One scheme() call follows the system and lets a toggle force dark. Light needs its own.',
+                html: '<article class="card"><h2>Night shift</h2><p>Switch the scheme below the card.</p></article>',
+                schemes: true,
+                scss: `${use}$light: ("page": #ffc2dc, "surface": #fff, "ink": #0e3b2e);
+$dark: ("page": #0e3b2e, "surface": #d9f27a, "ink": #0e3b2e);
+
+:root {
+    @include theme.emit($light, "color");
+
+    @include theme.scheme("dark", "&[data-theme='dark']", $media: true) {
+        @include theme.emit($dark, "color");
+    }
+
+    @include theme.scheme("light", "&[data-theme='light']") {
+        @include theme.emit($light, "color");
+    }
+}
+
+body {
+    background: theme.ref("color-page");
+}
+
+.card {
+    background: theme.ref("color-surface");
+    color: theme.ref("color-ink");
+}
+`
+            },
+            '@error': {
+                note: 'A misspelled token stops the build. Rename "fil" to "fill" to fix it.',
+                html: '<button class="button">Save changes</button>',
+                scss: `${use}$button: (
+    "fill": #d9f27a,
+    "ink": #0e3b2e
+);
+
+:root {
+    @include theme.theme($button, (
+        "fil": #0b5a2b,
+        "ink": #fff
+    ), "button");
+}
+
+.button {
+    background: theme.ref("button-fill");
+    color: theme.ref("button-ink");
+}
+`
+            }
+        };
+
+        // Layout and backdrop of the previews: the rest comes from the edited source.
+        const base = `
+            @import url("https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&display=swap");
+            *{box-sizing:border-box;margin:0}
+            body{background:#ffc2dc}
+            body{align-content:center;font:500 17px/1.5 "Schibsted Grotesk",system-ui,sans-serif;justify-items:center;display:grid;min-height:100vh;padding:32px}
+            button{border:0;font-family:inherit;font-size:22px;font-weight:600;line-height:1}
+            .card{border-radius:28px;max-width:400px;padding:32px}
+            .card h2{font-size:30px;letter-spacing:-.02em;line-height:1.1;margin-bottom:12px}
+            .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+            .badge{border-radius:99px;font-size:20px;padding:10px 22px}
+            .ramp{display:flex;height:220px;width:min(100%,560px)}
+            .ramp i{align-items:end;color:#fff;display:flex;flex:1;font-style:normal;padding:12px}
+            .ramp i:nth-child(-n+2),.ramp i:last-child{color:#0e3b2e}
+            .ramp i:last-child{outline:2px dashed #0e3b2e;outline-offset:-2px}`;
+
+        const $ = (selector) => document.querySelector(selector);
+        const input = $('.editor__input');
+        const highlight = $('.editor__highlight');
+        const frame = $('.stage__frame');
+        const output = $('.output__css');
+        const error = $('.output__error');
+        const reset = $('.output__reset');
+        const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+        let current;
+        let lines = null;
+
+        function paint(source) {
+            highlight.innerHTML = `${escape(source).replace(
+                /(\/\/.*)|("[^"\n]*"|'[^'\n]*')|(@[\w-]+)|(\$[\w-]+)|(theme\.[\w-]+)/g,
+                (match, comment, string, rule, variable) => {
+                    const type = comment ? 'comment' : string ? 'string' : rule ? 'rule' : variable ? 'variable' : 'call';
+
+                    return `<span class="is-${type}">${match}</span>`;
                 }
+            )}\n`;
+        }
 
-                buttons.forEach((item) => item.classList.toggle('is-active', item === button));
+        function compile() {
+            paint(input.value);
+            reset.hidden = input.value === current.scss;
+
+            try {
+                const css = compileString(input.value, { importers: [importer], logger: Logger.silent }).css
+                    .replace(/\/\* stylelint-(dis|en)able \*\/\n*/g, '');
+                const next = css.split('\n');
+
+                // Lines that were not there before light up.
+                output.innerHTML = next.map((line) => {
+                    const lit = lines && line.trim() && !lines.includes(line);
+
+                    return `<span${lit ? ' class="is-lit"' : ''}>${escape(line) || ' '}</span>`;
+                }).join('');
+
+                lines = next;
+                frame.contentDocument.querySelector('#compiled').textContent = css;
+                error.hidden = true;
+                output.hidden = false;
+            } catch (e) {
+                const line = e.span?.url ? '' : ` on line ${e.span.start.line + 1}`;
+
+                error.textContent = `${(e.sassMessage ?? e.message).replace(/^"|"$/g, '')}`;
+                error.dataset.where = `Build stopped${line}`;
+                error.hidden = false;
+                output.hidden = true;
+            }
+        }
+
+        function force(scheme) {
+            const root = frame.contentDocument.documentElement;
+
+            scheme ? root.setAttribute('data-theme', scheme) : root.removeAttribute('data-theme');
+            document.querySelectorAll('[data-scheme]').forEach((button) => {
+                button.setAttribute('aria-pressed', button.dataset.scheme === scheme);
             });
+        }
+
+        function open(name) {
+            current = examples[name];
+            lines = null;
+
+            frame.contentDocument.open();
+            frame.contentDocument.write(`<!DOCTYPE html><style>${base}</style><style id="compiled"></style><body>${current.html}`);
+            frame.contentDocument.close();
+
+            $('.output__note').textContent = current.note;
+            $('.schemes').hidden = !current.schemes;
+            document.querySelectorAll('.examples button').forEach((button) => {
+                button.setAttribute('aria-pressed', button.textContent === name);
+            });
+
+            force('');
+            input.value = current.scss;
+            input.scrollTop = 0;
+            compile();
+        }
+
+        Object.keys(examples).forEach((name) => {
+            const button = document.createElement('button');
+
+            button.type = 'button';
+            button.textContent = name;
+            button.addEventListener('click', () => open(name));
+            $('.examples').append(button);
         });
+
+        document.querySelectorAll('[data-scheme]').forEach((button) => {
+            button.addEventListener('click', () => force(button.dataset.scheme));
+        });
+
+        reset.addEventListener('click', () => {
+            input.value = current.scss;
+            compile();
+            input.focus();
+        });
+
+        input.addEventListener('input', compile);
+        input.addEventListener('scroll', () => {
+            highlight.scrollTop = input.scrollTop;
+            highlight.scrollLeft = input.scrollLeft;
+        });
+
+        open('variable');
     </script>
 </body>
 </html>
