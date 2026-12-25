@@ -293,6 +293,72 @@
                 }
             }
 
+            @include it("Should include tokens by numeric keys.") {
+                @include assert {
+                    @include output(false) {
+                        $tokens: (
+                            500: red,
+                            600: blue,
+                            700: green
+                        );
+
+                        .test {
+                            @include mixins.emit($tokens, "color", $include: (500, 600));
+                        }
+                    }
+
+                    @include expect(false) {
+                        .test {
+                            --mg-color-500: red;
+                            --mg-color-600: blue;
+                        }
+                    }
+                }
+            }
+
+            @include it("Should exclude tokens by numeric keys.") {
+                @include assert {
+                    @include output(false) {
+                        $tokens: (
+                            500: red,
+                            600: blue
+                        );
+
+                        .test {
+                            @include mixins.emit($tokens, "color", $exclude: (500));
+                        }
+                    }
+
+                    @include expect(false) {
+                        .test {
+                            --mg-color-600: blue;
+                        }
+                    }
+                }
+            }
+
+            @include it("Should include and exclude tokens by color keys.") {
+                @include assert {
+                    @include output(false) {
+                        $tokens: (
+                            red: 1,
+                            blue: 2,
+                            green: 3
+                        );
+
+                        .test {
+                            @include mixins.emit($tokens, "level", $include: (red, blue), $exclude: (red));
+                        }
+                    }
+
+                    @include expect(false) {
+                        .test {
+                            --mg-level-blue: 2;
+                        }
+                    }
+                }
+            }
+
             @include it("Should exclude a path below an included key.") {
                 @include assert {
                     @include output(false) {

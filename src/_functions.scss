@@ -226,9 +226,9 @@
     @each $key, $value in $tokens {
         $key-path: if(sass($path): "#{$path}.#{$key}"; else: "#{$key}");
 
-        $selected: not $include or list.index($include, $key-path) != null;
+        $selected: not $include or -has-path($include, $key-path);
 
-        @if not $exclude or list.index($exclude, $key-path) == null {
+        @if not $exclude or not -has-path($exclude, $key-path) {
             @if type.is-map($value) and ($selected or -has-descendant($include, $key-path)) {
                 $value: filter($value, if(sass($selected): null; else: $include), $exclude, $key-path);
 
@@ -242,6 +242,27 @@
     }
 
     @return $filtered;
+}
+
+///
+/// Whether `$paths` names a path. Entries are compared as strings, so that a number or color key
+/// such as `500` matches its path.
+///
+/// @param {list} $paths - Keys or dotted paths.
+/// @param {string} $path - The dotted path to look for.
+///
+/// @return {boolean} `true` when one of `$paths` is `$path`.
+///
+/// @access private
+///
+@function -has-path($paths, $path) {
+    @each $entry in $paths {
+        @if "#{$entry}" == $path {
+            @return true;
+        }
+    }
+
+    @return false;
 }
 
 ///
