@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.4.1](https://github.com/magnesiumlabs/magnesium/compare/v5.4.0...v5.4.1) (2026-12-25)
+
+### Bug Fixes
+
+* **functions:** match number and color keys in $include and $exclude ([473b52d](https://github.com/magnesiumlabs/magnesium/commit/473b52d96e772408c1787bd467c2cdca453e7335))
+
 ## [5.4.0](https://github.com/magnesiumlabs/magnesium/compare/v5.3.0...v5.4.0) (2026-12-16)
 
 ### Features
