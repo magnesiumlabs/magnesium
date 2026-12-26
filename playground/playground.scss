@@ -100,11 +100,31 @@ button {
     }
 }
 
+.toolbar {
+    align-items: start;
+    display: flex;
+    gap: 16px;
+    justify-content: space-between;
+    padding: 0 32px 12px 20px;
+
+    &__reset {
+        flex: none;
+        padding: 6px 0;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+
+        &:disabled {
+            color: theme.ref("color-comment");
+            cursor: default;
+            text-decoration: none;
+        }
+    }
+}
+
 .examples {
     display: flex;
     flex-wrap: wrap;
     gap: 4px;
-    padding: 0 20px 12px;
 
     button {
         border-radius: 8px;
@@ -231,10 +251,6 @@ button {
     min-height: 0;
 
     &__head {
-        align-items: start;
-        display: flex;
-        gap: 24px;
-        justify-content: space-between;
         padding: 24px 32px 12px;
     }
 
@@ -245,14 +261,6 @@ button {
         line-height: 1.35;
         max-width: 46ch;
         text-wrap: balance;
-    }
-
-    &__reset {
-        color: inherit;
-        flex: none;
-        padding: 0;
-        text-decoration: underline;
-        text-underline-offset: 4px;
     }
 
     &__css {

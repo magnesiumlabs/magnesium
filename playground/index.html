@@ -21,7 +21,10 @@
                 <a class="brand__docs" href="https://magnesium.dev/guide/getting-started">Documentation</a>
             </header>
 
-            <nav class="examples" aria-label="Examples"></nav>
+            <div class="toolbar">
+                <nav class="examples" aria-label="Examples"></nav>
+                <button type="button" class="toolbar__reset" disabled>Reset</button>
+            </div>
 
             <div class="editor">
                 <pre class="editor__highlight" aria-hidden="true"></pre>
@@ -42,7 +45,6 @@
             <div class="output">
                 <div class="output__head">
                     <p class="output__note"></p>
-                    <button type="button" class="output__reset" hidden>Reset example</button>
                 </div>
                 <pre class="output__css" tabindex="0" aria-label="Compiled CSS"></pre>
                 <p class="output__error" role="alert" hidden></p>
@@ -244,7 +246,7 @@ body {
         const frame = $('.stage__frame');
         const output = $('.output__css');
         const error = $('.output__error');
-        const reset = $('.output__reset');
+        const reset = $('.toolbar__reset');
         const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
         let current;
@@ -263,7 +265,7 @@ body {
 
         function compile() {
             paint(input.value);
-            reset.hidden = input.value === current.scss;
+            reset.disabled = input.value === current.scss;
 
             try {
                 const css = compileString(input.value, { importers: [importer], logger: Logger.silent }).css
