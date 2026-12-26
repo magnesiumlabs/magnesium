@@ -55,6 +55,9 @@ $tokens: (
 Try it live on [StackBlitz](https://stackblitz.com/~/github.com/magnesiumlabs/magnesium), or run `npm run dev` in a
 clone of this repository.
 
+To go from tokens to a themeable component with variants, follow
+[Creating a component](https://magnesium.dev/guide/creating-a-component).
+
 ## Configuration
 
 Set the global prefix once, at your compilation entry point (default `mg`, `false` to disable):
@@ -83,8 +86,8 @@ See [Configuration](https://magnesium.dev/guide/configuration) for details.
 
 | Function | Description |
 |---|---|
-| [`variable()`](https://magnesium.dev/guide/functions#variable) | `var()` reference to a single token, with optional fallback. |
-| [`ref()`](https://magnesium.dev/guide/functions#ref) | `var()` reference from a token name alone, without hardcoding the prefix. |
+| [`variable()`](https://magnesium.dev/guide/functions#variable) | `var()` reference to a single token, with optional fallback; throws on an unknown token. |
+| [`ref()`](https://magnesium.dev/guide/functions#ref) | `var()` reference from a token name alone, without hardcoding the prefix. The name is not checked. |
 | [`refs()`](https://magnesium.dev/guide/functions#refs) | Tokens map turned into `var()` references with fallbacks. |
 | [`validation()`](https://magnesium.dev/guide/functions#validation) | Checks tokens against a reference schema; throws on unknown keys. |
 | [`name()`](https://magnesium.dev/guide/functions#name) | Hyphenated, prefixed custom property name. |
