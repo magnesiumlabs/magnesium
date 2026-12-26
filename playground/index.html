@@ -290,6 +290,9 @@ $button: theme.refs($tokens, "button");
         const reset = $('.toolbar__reset');
         const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
+        // Edited sources, kept while switching between examples.
+        const drafts = {};
+
         let current;
         let lines = null;
 
@@ -367,9 +370,10 @@ $button: theme.refs($tokens, "button");
             });
 
             force('');
-            input.value = current.scss;
+            input.value = drafts[name] ?? current.scss;
             input.scrollTop = 0;
             compile();
+            history.replaceState(null, '', `#${name}`);
         }
 
         Object.keys(examples).forEach((name) => {
@@ -386,18 +390,22 @@ $button: theme.refs($tokens, "button");
         });
 
         reset.addEventListener('click', () => {
+            delete drafts[location.hash.slice(1)];
             input.value = current.scss;
             compile();
             input.focus();
         });
 
-        input.addEventListener('input', compile);
+        input.addEventListener('input', () => {
+            drafts[location.hash.slice(1)] = input.value;
+            compile();
+        });
         input.addEventListener('scroll', () => {
             highlight.scrollTop = input.scrollTop;
             highlight.scrollLeft = input.scrollLeft;
         });
 
-        open('variable');
+        open(location.hash.slice(1) in examples ? location.hash.slice(1) : 'variable');
     </script>
 </body>
 </html>
