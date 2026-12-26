@@ -165,6 +165,13 @@ button {
 
     &__highlight {
         overflow: hidden;
+
+        mark {
+            background: theme.ref("color-danger");
+            border-radius: 4px;
+            box-shadow: 0 0 0 4px theme.ref("color-danger");
+            color: inherit;
+        }
     }
 
     &__input {

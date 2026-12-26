@@ -293,15 +293,21 @@ $button: theme.refs($tokens, "button");
         let current;
         let lines = null;
 
-        function paint(source) {
-            highlight.innerHTML = `${escape(source).replace(
+        function paint(source, failed) {
+            const html = escape(source).replace(
                 /(\/\/.*)|("[^"\n]*"|'[^'\n]*')|(@[\w-]+)|(\$[\w-]+)|(theme\.[\w-]+)/g,
                 (match, comment, string, rule, variable) => {
                     const type = comment ? 'comment' : string ? 'string' : rule ? 'rule' : variable ? 'variable' : 'call';
 
                     return `<span class="is-${type}">${match}</span>`;
                 }
-            )}\n`;
+            ).split('\n');
+
+            if (failed) {
+                html[failed - 1] = `<mark>${html[failed - 1]}</mark>`;
+            }
+
+            highlight.innerHTML = `${html.join('\n')}\n`;
         }
 
         function compile() {
@@ -325,10 +331,13 @@ $button: theme.refs($tokens, "button");
                 error.hidden = true;
                 output.hidden = false;
             } catch (e) {
-                const line = e.span?.url ? '' : ` on line ${e.span.start.line + 1}`;
+                // Where the edited source made the failing call, even when a function or the library throws.
+                const line = e.sassStack?.match(/^- (\d+):\d+ +root stylesheet/m)?.[1];
+
+                paint(input.value, line);
 
                 error.textContent = `${(e.sassMessage ?? e.message).replace(/^"|"$/g, '')}`;
-                error.dataset.where = `Build stopped${line}`;
+                error.dataset.where = `Build stopped${line ? ` on line ${line}` : ''}`;
                 error.hidden = false;
                 output.hidden = true;
             }
