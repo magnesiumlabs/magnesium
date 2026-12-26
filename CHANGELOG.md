@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [5.4.2](https://github.com/magnesiumlabs/magnesium/compare/v5.4.1...v5.4.2) (2026-12-26)
+
+### Bug Fixes
+
+* **functions:** use the same message for every unknown token error ([213d71b](https://github.com/magnesiumlabs/magnesium/commit/213d71b25ee1197ae9625db69105c02e85848f1f))
+
 ## [5.4.1](https://github.com/magnesiumlabs/magnesium/compare/v5.4.0...v5.4.1) (2026-12-25)
 
 ### Bug Fixes
