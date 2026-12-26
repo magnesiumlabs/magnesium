@@ -202,6 +202,46 @@ body {
 }
 `
             },
+            component: {
+                note: 'A whole component: checked colors, tokens to override and a one-line variant.',
+                html: '<div class="row"><button class="button">Save changes</button><button class="button button--danger">Delete</button></div>',
+                scss: `@use "sass:map";
+${use}// Design system
+$color: (
+    "primary": #0e3b2e,
+    "on-primary": #fff,
+    "danger": #b3122a
+);
+
+@function color($token) {
+    @return theme.variable($color, $token, "color", $fallback: true);
+}
+
+// Component
+$tokens: (
+    "fill": color("primary"),
+    "ink": color("on-primary"),
+    "space": 28px
+);
+
+$button: theme.refs($tokens, "button");
+
+@mixin theme($overrides) {
+    @include theme.theme($tokens, $overrides, "button");
+}
+
+.button {
+    background: map.get($button, "fill");
+    border-radius: 16px;
+    color: map.get($button, "ink");
+    padding: map.get($button, "space");
+}
+
+.button--danger {
+    @include theme(("fill": color("danger")));
+}
+`
+            },
             '@error': {
                 note: 'A misspelled token stops the build. Rename "fil" to "fill" to fix it.',
                 html: '<button class="button">Save changes</button>',
