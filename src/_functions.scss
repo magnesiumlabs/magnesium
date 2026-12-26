@@ -55,8 +55,8 @@
 ///
 /// @return {map} `$tokens`, unchanged.
 ///
-/// @throw Unsupported token: '<key>'. Supported tokens: '<keys>'
-/// @throw Unsupported token: '<key>' in '<path>'. Supported tokens: '<keys>'
+/// @throw Unknown token: '<key>'. Available tokens: '<keys>'
+/// @throw Unknown token: '<key>' in '<path>'. Available tokens: '<keys>'
 ///
 /// @access public
 ///
@@ -76,15 +76,15 @@
 /// @access private
 ///
 @function -validate($refs, $tokens, $parent: null) {
-    $supported-tokens: if(sass(type.is-map($refs)): map.keys($refs); else: $refs);
+    $available-tokens: if(sass(type.is-map($refs)): map.keys($refs); else: $refs);
 
     @each $token, $value in $tokens {
-        @if list.index($supported-tokens, $token) == null {
+        @if list.index($available-tokens, $token) == null {
             @if $parent {
-                @error "Unsupported token: '#{$token}' in '#{$parent}'. Supported tokens: '#{$supported-tokens}'";
+                @error "Unknown token: '#{$token}' in '#{$parent}'. Available tokens: '#{$available-tokens}'";
             }
 
-            @error "Unsupported token: '#{$token}'. Supported tokens: '#{$supported-tokens}'";
+            @error "Unknown token: '#{$token}'. Available tokens: '#{$available-tokens}'";
         }
 
         @if type.is-map($refs) and type.is-map(map.get($refs, $token)) and type.is-map($value) {

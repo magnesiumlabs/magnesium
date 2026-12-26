@@ -84,7 +84,7 @@
 /// @param {list} $exclude [null] - Keys to drop; a dotted path such as `"padding.top"` reaches a nested key.
 /// @param {string} $layer [null] - Cascade layer to wrap the declarations in.
 ///
-/// @throw Unsupported token: '<key>'. Supported tokens: '<keys>'
+/// @throw Unknown token: '<key>'. Available tokens: '<keys>'
 ///
 /// @see {function} validation
 /// @see {mixin} emit

@@ -48,34 +48,34 @@ describe('errors', () => {
     describe('validation()', () => {
         it('Should throw on a token missing from a map schema.', () => {
             expect(() => compile('$x: theme.validation(("a": 1), ("b": 2));'))
-                .toThrow('Unsupported token: \'b\'. Supported tokens: \'a\'');
+                .toThrow('Unknown token: \'b\'. Available tokens: \'a\'');
         });
 
         it('Should throw on a token missing from a list schema.', () => {
             expect(() => compile('$x: theme.validation(("a", "c"), ("b": 2));'))
-                .toThrow('Unsupported token: \'b\'. Supported tokens: \'a, c\'');
+                .toThrow('Unknown token: \'b\'. Available tokens: \'a, c\'');
         });
 
         it('Should throw on a nested token missing from the schema.', () => {
             expect(() => compile('$x: theme.validation(("padding": ("top": 1px)), ("padding": ("topp": 2px)));'))
-                .toThrow('Unsupported token: \'topp\' in \'padding\'. Supported tokens: \'top\'');
+                .toThrow('Unknown token: \'topp\' in \'padding\'. Available tokens: \'top\'');
         });
 
         it('Should point at the full path of a deeply nested token.', () => {
             expect(() => compile('$x: theme.validation(("a": ("b": ("c": 1))), ("a": ("b": ("d": 2))));'))
-                .toThrow('Unsupported token: \'d\' in \'a-b\'.');
+                .toThrow('Unknown token: \'d\' in \'a-b\'.');
         });
     });
 
     describe('theme()', () => {
         it('Should throw on a token missing from the schema.', () => {
             expect(() => compile('.a { @include theme.theme(("a": 1), ("b": 2)); }'))
-                .toThrow('Unsupported token: \'b\'');
+                .toThrow('Unknown token: \'b\'');
         });
 
         it('Should throw on a nested token missing from the schema.', () => {
             expect(() => compile('.a { @include theme.theme(("padding": ("top": 1px)), ("padding": ("topp": 2px)), "btn"); }'))
-                .toThrow('Unsupported token: \'topp\' in \'padding\'.');
+                .toThrow('Unknown token: \'topp\' in \'padding\'.');
         });
     });
 
