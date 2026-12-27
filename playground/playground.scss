@@ -70,7 +70,7 @@ button {
     background: theme.ref("color-source");
     color: theme.ref("color-source-text");
     display: grid;
-    grid-template-rows: auto auto minmax(0, 1fr);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
     min-height: 0;
 
     &__head {
@@ -141,6 +141,16 @@ button {
             color: theme.ref("color-on-accent");
         }
     }
+}
+
+.note {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+    max-width: 52ch;
+    padding: 12px 32px 16px;
+    text-wrap: balance;
 }
 
 .editor {
@@ -254,27 +264,13 @@ button {
 .output {
     background: theme.ref("color-output");
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
     min-height: 0;
-
-    &__head {
-        padding: 24px 32px 12px;
-    }
-
-    &__note {
-        font-size: 18px;
-        font-weight: 600;
-        letter-spacing: -0.01em;
-        line-height: 1.35;
-        max-width: 46ch;
-        text-wrap: balance;
-    }
 
     &__css {
         font: 400 13px/1.75 theme.ref("font-code");
         font-stretch: 87.5%;
         overflow: auto;
-        padding: 0 20px 24px;
+        padding: 24px 20px;
         scrollbar-color: theme.ref("color-stage") transparent;
 
         span {
@@ -290,7 +286,7 @@ button {
         font: 400 15px/1.7 theme.ref("font-code");
         font-stretch: 87.5%;
         overflow: auto;
-        padding: 0 32px 24px;
+        padding: 24px 32px;
 
         &::before {
             content: attr(data-where);
@@ -323,7 +319,7 @@ button {
     }
 
     .source {
-        grid-template-rows: auto auto 60vh;
+        grid-template-rows: auto auto auto 60vh;
     }
 
     .result {

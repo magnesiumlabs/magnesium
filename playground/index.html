@@ -27,6 +27,8 @@
                 <button type="button" class="toolbar__reset" disabled>Reset</button>
             </div>
 
+            <p class="note"></p>
+
             <div class="editor">
                 <pre class="editor__highlight" aria-hidden="true"></pre>
                 <textarea class="editor__input" aria-label="SCSS source" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
@@ -37,16 +39,12 @@
             <div class="stage">
                 <iframe class="stage__frame" title="Preview"></iframe>
                 <div class="schemes" role="group" aria-label="Color scheme" hidden>
-                    <button type="button" data-scheme="" aria-pressed="true">System</button>
-                    <button type="button" data-scheme="light" aria-pressed="false">Light</button>
+                    <button type="button" data-scheme="light" aria-pressed="true">Light</button>
                     <button type="button" data-scheme="dark" aria-pressed="false">Dark</button>
                 </div>
             </div>
 
             <div class="output">
-                <div class="output__head">
-                    <p class="output__note"></p>
-                </div>
                 <pre class="output__css" tabindex="0" aria-label="Compiled CSS"></pre>
                 <p class="output__error" role="alert" hidden></p>
             </div>
@@ -83,112 +81,95 @@
 
         const use = '@use "@magnesium/theme" with ($prefix: "ds");\n\n';
 
-        const examples = {
-            variable: {
-                note: 'Declare tokens once, emit them, then reference them by name.',
-                html: '<button class="button">Save changes</button>',
-                scss: `${use}$button: (
+        const tokens = `$tokens: (
     "fill": #d9f27a,
-    "ink": #0e3b2e,
-    "radius": 16px,
-    "space": 28px
+    "ink": #0e3b2e
 );
+`;
 
+        const button = `$button: theme.refs($tokens, "button");
+
+.button {
+    background: map.get($button, "fill");
+    color: map.get($button, "ink");
+}
+`;
+
+        const save = '<button class="button">Save changes</button>';
+        const remove = '<button class="button button--danger">Delete</button>';
+
+        // The same button all along: each step adds one thing to the previous one.
+        const examples = {
+            'write': {
+                label: '1. Write',
+                note: 'emit() writes each token as a CSS variable. The button does not use them yet.',
+                html: save,
+                scss: `${use}${tokens}
 :root {
-    @include theme.emit($button, "button");
+    @include theme.emit($tokens, "button");
+}
+`
+            },
+            'read-one': {
+                label: '2. Read one',
+                note: 'variable() reads one token. The button now gets its colors.',
+                html: save,
+                scss: `${use}${tokens}
+:root {
+    @include theme.emit($tokens, "button");
 }
 
 .button {
-    background: theme.variable($button, "fill", "button");
-    border-radius: theme.variable($button, "radius", "button");
-    color: theme.variable($button, "ink", "button");
-    padding: theme.variable($button, "space", "button");
+    background: theme.variable($tokens, "fill", "button");
+    color: theme.variable($tokens, "ink", "button");
 }
 `
             },
-            emit: {
-                note: 'emit() turns a map into custom properties. $exclude keeps 900 out of the CSS.',
-                html: `<div class="ramp">${[100, 300, 500, 700, 900].map((step) => `<i class="step-${step}">${step}</i>`).join('')}</div>`,
-                scss: `${use}$brand: (
-    100: #e9f8b0,
-    300: #b9dd4a,
-    500: #4b8a3a,
-    700: #1f6148,
-    900: #0e3b2e
-);
-
-:root {
-    @include theme.emit($brand, "brand", $exclude: (900,));
-}
-
-@each $step, $color in $brand {
-    .step-#{$step} {
-        background: theme.ref("brand-#{$step}");
-    }
-}
-`
-            },
-            refs: {
-                note: 'refs() turns a whole map into var() references. The values stay as fallbacks.',
-                html: '<article class="card"><h2>Magnesium ribbon</h2><p>Burns at 3,100 °C. Do not look straight at the flame.</p></article>',
+            'read-all': {
+                label: '3. Read all',
+                note: 'refs() reads the whole map at once. Each value becomes a fallback, so emit() is no longer needed.',
+                html: save,
                 scss: `@use "sass:map";
-${use}$card: (
-    "surface": #0e3b2e,
-    "ink": #fff,
-    "radius": 28px,
-    "space": 32px
-);
-
-.card {
-    $refs: theme.refs($card, "card");
-
-    background: map.get($refs, "surface");
-    border-radius: map.get($refs, "radius");
-    color: map.get($refs, "ink");
-    padding: map.get($refs, "space");
+${use}${tokens}
+${button}`
+            },
+            'customize': {
+                label: '4. Customize',
+                note: 'theme() checks the names, then writes the new values. The red button changes nothing else.',
+                html: `<div class="row">${save}${remove}</div>`,
+                scss: `@use "sass:map";
+${use}${tokens}
+${button}
+.button--danger {
+    @include theme.theme($tokens, (
+        "fill": #b3122a,
+        "ink": #fff
+    ), "button");
 }
 `
             },
-            theme: {
-                note: 'theme() checks each variant against the reference map before emitting it.',
-                html: '<div class="row"><b class="badge">Draft</b><b class="badge badge--live">Live</b><b class="badge badge--failed">Failed</b></div>',
-                scss: `${use}$badge: (
+            'dark-mode': {
+                label: '5. Dark mode',
+                note: 'scheme() writes other values for dark. ref() reads a variable by its name. Try the switch under the button.',
+                html: save,
+                schemes: true,
+                scss: `${use}$light: (
+    "page": #ffc2dc,
     "fill": #0e3b2e,
     "ink": #fff
 );
 
-.badge {
-    @include theme.emit($badge, "badge");
-
-    background: theme.ref("badge-fill");
-    color: theme.ref("badge-ink");
-}
-
-.badge--live {
-    @include theme.theme($badge, ("fill": #c9f7d9, "ink": #0b5a2b), "badge");
-}
-
-.badge--failed {
-    @include theme.theme($badge, ("fill": #ffd9d6, "ink": #a01313), "badge");
-}
-`
-            },
-            scheme: {
-                note: 'One scheme() call follows the system and lets a toggle force dark. Light needs its own.',
-                html: '<article class="card"><h2>Night shift</h2><p>Switch the scheme below the card.</p></article>',
-                schemes: true,
-                scss: `${use}$light: ("page": #ffc2dc, "surface": #fff, "ink": #0e3b2e);
-$dark: ("page": #0e3b2e, "surface": #d9f27a, "ink": #0e3b2e);
+$dark: (
+    "page": #0e3b2e,
+    "fill": #d9f27a,
+    "ink": #0e3b2e
+);
 
 :root {
     @include theme.emit($light, "color");
 
-    @include theme.scheme("dark", "&[data-theme='dark']", $media: true) {
+    @include theme.scheme("dark", "&[data-theme='dark']") {
         @include theme.emit($dark, "color");
-    }
-
-    @include theme.scheme("light", "&[data-theme='light']") {
-        @include theme.emit($light, "color");
     }
 }
 
@@ -196,70 +177,24 @@ body {
     background: theme.ref("color-page");
 }
 
-.card {
-    background: theme.ref("color-surface");
+.button {
+    background: theme.ref("color-fill");
     color: theme.ref("color-ink");
 }
 `
             },
-            component: {
-                note: 'A whole component: checked colors, tokens to override and a one-line variant.',
-                html: '<div class="row"><button class="button">Save changes</button><button class="button button--danger">Delete</button></div>',
+            'mistake': {
+                label: '6. Mistake',
+                note: 'A misspelled name stops the build. Rename "fil" to "fill" to fix it.',
+                html: `<div class="row">${save}${remove}</div>`,
                 scss: `@use "sass:map";
-${use}// Design system
-$color: (
-    "primary": #0e3b2e,
-    "on-primary": #fff,
-    "danger": #b3122a
-);
-
-@function color($token) {
-    @return theme.variable($color, $token, "color", $fallback: true);
-}
-
-// Component
-$tokens: (
-    "fill": color("primary"),
-    "ink": color("on-primary"),
-    "space": 28px
-);
-
-$button: theme.refs($tokens, "button");
-
-@mixin theme($overrides) {
-    @include theme.theme($tokens, $overrides, "button");
-}
-
-.button {
-    background: map.get($button, "fill");
-    border-radius: 16px;
-    color: map.get($button, "ink");
-    padding: map.get($button, "space");
-}
-
+${use}${tokens}
+${button}
 .button--danger {
-    @include theme(("fill": color("danger")));
-}
-`
-            },
-            '@error': {
-                note: 'A misspelled token stops the build. Rename "fil" to "fill" to fix it.',
-                html: '<button class="button">Save changes</button>',
-                scss: `${use}$button: (
-    "fill": #d9f27a,
-    "ink": #0e3b2e
-);
-
-:root {
-    @include theme.theme($button, (
-        "fil": #0b5a2b,
+    @include theme.theme($tokens, (
+        "fil": #b3122a,
         "ink": #fff
     ), "button");
-}
-
-.button {
-    background: theme.ref("button-fill");
-    color: theme.ref("button-ink");
 }
 `
             }
@@ -271,15 +206,8 @@ $button: theme.refs($tokens, "button");
             *{box-sizing:border-box;margin:0}
             body{background:#ffc2dc}
             body{align-content:center;font:500 17px/1.5 "Schibsted Grotesk",system-ui,sans-serif;justify-items:center;display:grid;min-height:100vh;padding:32px}
-            button{border:0;font-family:inherit;font-size:22px;font-weight:600;line-height:1}
-            .card{border-radius:28px;max-width:400px;padding:32px}
-            .card h2{font-size:30px;letter-spacing:-.02em;line-height:1.1;margin-bottom:12px}
-            .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
-            .badge{border-radius:99px;font-size:20px;padding:10px 22px}
-            .ramp{display:flex;height:220px;width:min(100%,560px)}
-            .ramp i{align-items:end;color:#fff;display:flex;flex:1;font-style:normal;padding:12px}
-            .ramp i:nth-child(-n+2),.ramp i:last-child{color:#0e3b2e}
-            .ramp i:last-child{outline:2px dashed #0e3b2e;outline-offset:-2px}`;
+            .button{background:#fff;border:0;border-radius:16px;color:#0e3b2e;font-family:inherit;font-size:22px;font-weight:600;line-height:1;padding:28px}
+            .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}`;
 
         const $ = (selector) => document.querySelector(selector);
         const input = $('.editor__input');
@@ -349,7 +277,7 @@ $button: theme.refs($tokens, "button");
         function force(scheme) {
             const root = frame.contentDocument.documentElement;
 
-            scheme ? root.setAttribute('data-theme', scheme) : root.removeAttribute('data-theme');
+            root.setAttribute('data-theme', scheme);
             document.querySelectorAll('[data-scheme]').forEach((button) => {
                 button.setAttribute('aria-pressed', button.dataset.scheme === scheme);
             });
@@ -363,24 +291,25 @@ $button: theme.refs($tokens, "button");
             frame.contentDocument.write(`<!DOCTYPE html><style>${base}</style><style id="compiled"></style><body>${current.html}`);
             frame.contentDocument.close();
 
-            $('.output__note').textContent = current.note;
+            $('.note').textContent = current.note;
             $('.schemes').hidden = !current.schemes;
             document.querySelectorAll('.examples button').forEach((button) => {
-                button.setAttribute('aria-pressed', button.textContent === name);
+                button.setAttribute('aria-pressed', button.dataset.example === name);
             });
 
-            force('');
+            force('light');
             input.value = drafts[name] ?? current.scss;
             input.scrollTop = 0;
             compile();
             history.replaceState(null, '', `#${name}`);
         }
 
-        Object.keys(examples).forEach((name) => {
+        Object.entries(examples).forEach(([name, { label }]) => {
             const button = document.createElement('button');
 
             button.type = 'button';
-            button.textContent = name;
+            button.dataset.example = name;
+            button.textContent = label;
             button.addEventListener('click', () => open(name));
             $('.examples').append(button);
         });
@@ -405,7 +334,7 @@ $button: theme.refs($tokens, "button");
             highlight.scrollLeft = input.scrollLeft;
         });
 
-        open(location.hash.slice(1) in examples ? location.hash.slice(1) : 'variable');
+        open(location.hash.slice(1) in examples ? location.hash.slice(1) : 'write');
     </script>
 </body>
 </html>
